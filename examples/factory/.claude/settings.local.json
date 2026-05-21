@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import platformio; print\\(platformio.__file__\\)\")",
+      "Bash(xargs grep *)"
+    ]
+  }
+}
