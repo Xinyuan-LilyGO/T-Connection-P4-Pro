@@ -35,7 +35,12 @@ bool ESP32C6AT::sendCmd(const char *cmd, String &response, unsigned long timeout
 bool ESP32C6AT::test()
 {
     String resp;
-    return sendCmd("AT", resp, 2000);
+    for (int i = 0; i < 3; i++) {
+        if (sendCmd("AT", resp, 2000))
+            return true;
+        delay(200);
+    }
+    return false;
 }
 
 bool ESP32C6AT::getVersion(String &version)

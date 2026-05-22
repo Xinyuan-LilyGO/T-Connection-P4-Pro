@@ -23,7 +23,8 @@ extern "C"
 
     typedef enum
     {
-        PAGE_HOME = 0,
+        PAGE_START = 0,
+        PAGE_HOME,
         PAGE_LORA,
         PAGE_GPS,
         PAGE_ETH,
@@ -57,19 +58,20 @@ extern "C"
         EVENT_RS485_232_MODE,
         EVENT_RS485_232_TX,
         EVENT_RS485_232_CLEAN,
-        EVENT_GPIO_MODE,
-        EVENT_GPIO_OUT_0,
-        EVENT_GPIO_OUT_1,
-        EVENT_GPIO_OUT_2,
-        EVENT_GPIO_OUT_3,
-        EVENT_GPIO_OUT_4,
-        EVENT_GPIO_OUT_5,
-        EVENT_GPIO_OUT_6,
-        EVENT_GPIO_OUT_7,
         EVENT_RELAY_SWITCH,
         EVENT_SET_WIFI,
         EVENT_GET_TIME,
     } EventType;
+
+    enum
+    {
+        ERROR_LCD = 1 << 0, 
+        ERROR_TOUCH = 1 << 1, 
+        ERROR_LORA = 1 << 2,
+        ERROR_GPS = 1 << 3,
+        ERROR_ETH = 1 << 4,
+        ERROR_ESP32C6 = 1 << 5,
+    };
 
     typedef struct Page
     {
@@ -205,6 +207,7 @@ extern "C"
     static void app_icon_event_cb(lv_event_t *e);
     static void dropdown_event_cb(lv_event_t *e);
 
+    static void start_page_on_create(Page *page);
     static void home_page_on_create(Page *page);
     static void lora_page_on_create(Page *page);
     static void gps_page_on_create(Page *page);
@@ -215,6 +218,7 @@ extern "C"
 
     static void timer_manager_callback(lv_timer_t *timer);
     static void home_timer_callback(lv_timer_t *timer);
+    static void start_timer_callback(lv_timer_t *timer);
     static void lora_timer_callback(lv_timer_t *timer);
     static void gps_timer_callback(lv_timer_t *timer);
     static void eth_timer_callback(lv_timer_t *timer);

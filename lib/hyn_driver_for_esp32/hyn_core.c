@@ -55,7 +55,7 @@ static void touch_int_handler(void* arg)
     }
 }
 
-void touch_init(uint8_t sda, uint8_t scl, uint8_t rst, uint8_t int_gpio)
+bool touch_init(uint8_t sda, uint8_t scl, uint8_t rst, uint8_t int_gpio)
 {
     int ret = 0;
     static struct hyn_ts_data ts_data;
@@ -94,13 +94,14 @@ void touch_init(uint8_t sda, uint8_t scl, uint8_t rst, uint8_t int_gpio)
     gpio_config(&io_conf);
 
     //初始化I2c master ,配置速率、master addr
-    hyn_i2c_init(sda,scl);
+    if(hyn_i2c_init(sda,scl) != ESP_OK)
+        return false;
 
     //触摸芯片初始化
     ret = hyn_data->hyn_fuc_used->tp_chip_init(hyn_data); 
     if(ret){
         HYN_ERROR("I2c NAk");
-        //return;
+        return false;
     }
     HYN_INFO("IC_info fw_project_id:%04x ictype:%04x fw_ver:%x"\
 					,hyn_data->hw_info.fw_project_id,hyn_data->hw_info.fw_chip_type,hyn_data->hw_info.fw_ver);
@@ -126,6 +127,7 @@ void touch_init(uint8_t sda, uint8_t scl, uint8_t rst, uint8_t int_gpio)
     gpio_install_isr_service(0);
     //hook isr handler for specific gpio pin
     gpio_isr_handler_add(hyn_data->plat_data.irq_gpio, gpio_isr_handler, (void*) hyn_data->plat_data.irq_gpio);
+    return true;
 }
 
 void touch_get_data(struct hyn_ts_data *report)

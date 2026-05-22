@@ -235,7 +235,7 @@ int fac_test_log_save(char *log_name,struct hyn_ts_data *ts_data,s16 *test_data,
 u16 hyn_sum16(int val, u8* buf,u16 len);
 u32 hyn_sum32(int val, u32* buf,u16 len);
 
-void touch_init(uint8_t sda, uint8_t scl, uint8_t rst, uint8_t int_gpio);
+bool touch_init(uint8_t sda, uint8_t scl, uint8_t rst, uint8_t int_gpio);
 void touch_get_data(struct hyn_ts_data *report);
 
 //ic type

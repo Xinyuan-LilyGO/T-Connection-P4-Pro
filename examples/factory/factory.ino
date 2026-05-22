@@ -9,24 +9,12 @@
 #include "ui.h"
 #include <TinyGPSPlus.h>
 #include <esp_adc_cal.h>
-
-#ifdef ESP32C6_USE_SPI
-#include "esp32c6_slave.h"
-#define C6_PIN_SCLK ESP32C6_SD2_CLK
-#define C6_PIN_MOSI ESP32C6_SD2_CMD
-#define C6_PIN_MISO ESP32C6_SD2_D0
-#define C6_PIN_CS ESP32C6_SD2_D1
-
-spi_data_t c6_spi_data;
-SPIClass c6_spi(HSPI);
-ESP32C6Slave esp32c6_slave(C6_PIN_SCLK, C6_PIN_CS, C6_PIN_MISO, C6_PIN_MOSI, ESP32C6_EN_PIN, c6_spi);
-#elif ESP32C6_USE_UART
 #include "esp32c6_at.h"
+
 #define C6_TX_PIN ESP32C6_SD2_D3
 #define C6_RX_PIN ESP32C6_SD2_D2
 HardwareSerial ESP32C6Serial(4);
 ESP32C6AT esp32c6_at(ESP32C6Serial);
-#endif
 
 HardwareSerial GPS_SERIAL(1);
 HardwareSerial RS232Serial(2);
@@ -51,6 +39,8 @@ LCD_ST7796 *lcd = new LCD_ST7796(bus, LCD_WIDTH, LCD_HEIGHT, LCD_COLOR_BITS, LCD
 bool eth_connected = false;
 extern Page page_list[PAGE_SIZE];
 struct tm timeinfo;
+volatile int32_t init_progress = 0; 
+volatile int32_t init_error = 0;
 /******LVGL*******/
 void lvgl_task(void *pvParameters)
 {
@@ -154,35 +144,28 @@ void lcd_init(void)
     lcd->configFrameBufferNumber(LVGL_PORT_DISP_BUFFER_NUM);
 #endif
 
-    assert(lcd->begin());
+    bool state = lcd->begin();
+    if (!state)
+    {
+        Serial.println("LCD init failed");
+        init_error |= ERROR_LCD;
+        assert(state);
+    }
     lcd->setDisplayOnOff(true);
 
     pinMode(TOUCH_I2C_SDA_PIN, OUTPUT);
     pinMode(TOUCH_I2C_SCL_PIN, OUTPUT);
-    touch_init(TOUCH_I2C_SDA_PIN, TOUCH_I2C_SCL_PIN, TOUCH_RST_PIN, TOUCH_INT_PIN);
+    state = touch_init(TOUCH_I2C_SDA_PIN, TOUCH_I2C_SCL_PIN, TOUCH_RST_PIN, TOUCH_INT_PIN);
+    if (!state)
+    {
+        Serial.println("Touch init failed");
+        init_error |= ERROR_TOUCH;
+    }
 }
 
 /******LVGL*******/
 void esp32c6_slave_init(void)
 {
-#ifdef ESP32C6_USE_SPI
-    String result;
-    esp32c6_slave.reset();
-    delay(200);
-    uint8_t state = esp32c6_slave.begin(&c6_spi_data);
-    if (state == 0)
-    {
-        Serial.println("[ESP32C6 SPI]begin failed");
-    }
-    else
-    {
-        Serial.println("[ESP32C6 SPI] begin success");
-        if (esp32c6_slave.connectWifi(WIFI_SSID, WIFI_PASSWORD, result))
-        {
-            Serial.printf("connect wifi: %s\n", result.c_str());
-        }
-    }
-#elif ESP32C6_USE_UART
     pinMode(ESP32C6_EN_PIN, OUTPUT);
     digitalWrite(ESP32C6_EN_PIN, LOW);
     delay(20);
@@ -191,10 +174,15 @@ void esp32c6_slave_init(void)
     Serial.println("ESP32C6 UART initialized");
     ESP32C6Serial.begin(115200, SERIAL_8N1, C6_RX_PIN, C6_TX_PIN);
 
+    if (!esp32c6_at.test())
+    {
+        init_error |= ERROR_ESP32C6;
+        Serial.println("esp32c6 init failed");
+    }
+
     esp32c6_at.setWifiMode(ESP32C6_WIFI_MODE_STATION);
     esp32c6_at.connectWifi(WIFI_SSID, WIFI_PASSWORD);
     esp32c6_at.configNTP(NTP_ZONE);
-#endif
 }
 
 /******ETH*******/
@@ -211,6 +199,7 @@ void eth_init(void)
     if (!state)
     {
         Serial.println("[ETH] begin failed");
+        init_error |= ERROR_ETH;
     }
     else
     {
@@ -272,6 +261,7 @@ void lora_sx1276_init(void)
     {
         Serial.print(F("[SX1276] init failed, code "));
         Serial.println(state);
+        init_error |= ERROR_LORA;
     }
 }
 
@@ -287,6 +277,35 @@ void gps_l76k_init(void)
     // 初始化GPS串口
     GPS_SERIAL.begin(GPS_BAUDRATE, SERIAL_8N1, GPS_L76K_RX_PIN, GPS_L76K_TX_PIN);
     Serial.println("GPS initialized");
+
+    // 测试GPS模块是否正常响应数据
+    unsigned long gps_start = millis();
+    bool gps_data_received = false;
+    // 给予GPS模块500ms的启动和响应时间
+    while (millis() - gps_start < 500)
+    {
+        if (GPS_SERIAL.available() > 0)
+        {
+            gps_data_received = true;
+            // 读取并丢弃数据以清空缓冲区，避免影响后续解析
+            while (GPS_SERIAL.available() > 0)
+            {
+                GPS_SERIAL.read();
+            }
+            break;
+        }
+        delay(10);
+    }
+
+    if (gps_data_received)
+    {
+        Serial.println("GPS initialized successfully");
+    }
+    else
+    {
+        Serial.println("GPS init failed: No data received");
+        init_error |= ERROR_GPS;
+    }
 }
 
 /******RS485_RS232*******/
@@ -437,15 +456,20 @@ bool stringToTime(const char *timeString, struct tm *timeinfo)
 void setup()
 {
     Serial.begin(115200);
-    adc_init();
     lcd_init();
+    init_progress |= (ERROR_LCD | ERROR_TOUCH);  
     lvgl_init();
     enter_ui();
-    eth_init();
+    adc_init();
     lora_sx1276_init();
+    init_progress |= ERROR_LORA;
     gps_l76k_init();
+    init_progress |= ERROR_GPS;
+    eth_init();
+    init_progress |= ERROR_ETH;
     rs485_232_init();
     esp32c6_slave_init();
+    init_progress |= ERROR_ESP32C6;
     xTaskCreate(time_task, "time_task", 1024, NULL, 2, NULL);
 }
 

@@ -16,6 +16,16 @@ int Serial_handle_Receive(HardwareSerial &out, uint8_t *Buffer, int &buffer_inde
 Page *current_page = nullptr;
 Page *last_page = nullptr;
 Page page_list[PAGE_SIZE] = {
+    [PAGE_START] = {
+        .name = "PAGE_START",
+        .page_timer = start_timer_callback,
+        .on_create = start_page_on_create,
+        .on_destroy = page_on_destroy,
+        .on_enter = page_on_enter,
+        .on_leave = page_on_leave,
+        .id = PAGE_START,
+        .timer_interval = 300,
+    },
     [PAGE_HOME] = {
         .name = "PAGE_HOME",
         .page_timer = home_timer_callback,
@@ -121,14 +131,18 @@ app_info_t app_info_list[APP_SIZE] = {
     },
 };
 
-#ifdef ESP32C6_USE_SPI
-#include "esp32c6_slave.h"
-extern ESP32C6Slave esp32c6_slave;
-#elif ESP32C6_USE_UART
 #include "esp32c6_at.h"
 extern HardwareSerial ESP32C6Serial;
 extern ESP32C6AT esp32c6_at;
-#endif
+extern volatile int32_t init_progress;
+extern int32_t init_error;
+
+typedef struct {
+    lv_obj_t *label_icon[6];
+    lv_obj_t *label_status[6];
+    lv_obj_t *label_status_text;
+} start_ui_t;
+static start_ui_t start_ui;
 
 lv_obj_t *scr;
 static lv_style_t screen_style;
@@ -192,7 +206,76 @@ void enter_ui(void)
         }
     }
     lv_timer_t *timer = lv_timer_create(timer_manager_callback, 10, NULL);
-    switch_to_page(&page_list[PAGE_HOME]);
+    switch_to_page(&page_list[PAGE_START]);
+}
+
+static void start_page_on_create(Page *page)
+{
+    Serial.println("start_page_on_create\n");
+    lv_obj_set_scrollbar_mode(page->root, LV_SCROLLBAR_MODE_OFF);
+
+    lv_obj_t *logo_lable = lv_label_create(page->root);
+    lv_obj_align(logo_lable, LV_ALIGN_TOP_MID, 0, -20);
+    lv_label_set_text(logo_lable, "LILYGO");
+    lv_obj_set_style_text_font(logo_lable, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_align(logo_lable, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_color(logo_lable, LITTER_GREY, 0);
+
+    lv_anim_t logo_move;
+    lv_anim_init(&logo_move);
+    lv_anim_set_var(&logo_move, logo_lable);
+    lv_anim_set_values(&logo_move, -20, 25);
+    lv_anim_set_time(&logo_move, 500);
+    lv_anim_set_exec_cb(&logo_move, (lv_anim_exec_xcb_t)lv_obj_set_y);
+    lv_anim_set_path_cb(&logo_move, lv_anim_path_ease_in_out);
+    lv_anim_set_delay(&logo_move, 500);
+    lv_anim_start(&logo_move);
+
+    // Device init status container
+    lv_obj_t *cont = lv_obj_create(page->root);
+    lv_obj_set_size(cont, 200, 320);
+    lv_obj_align(cont, LV_ALIGN_TOP_MID, 0, 60);
+    lv_obj_set_style_bg_color(cont, COLOR_CARD, 0);
+    lv_obj_set_style_radius(cont, 15, 0);
+    lv_obj_set_style_bg_opa(cont, LV_OPA_100, 0);
+    lv_obj_set_style_border_width(cont, 0, 0);
+    lv_obj_set_style_pad_all(cont, 10, 0);
+    lv_obj_set_scrollbar_mode(cont, LV_SCROLLBAR_MODE_OFF);
+
+    lv_obj_t *title = lv_label_create(cont);
+    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 0);
+    lv_label_set_text(title, "Device Init");
+    lv_obj_set_style_text_font(title, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_color(title, lv_color_white(), 0);
+
+    static const char *names[] = {"LCD", "Touch", "LoRa", "GPS", "Ethernet", "ESP32-C6"};
+    for (int i = 0; i < 6; i++)
+    {
+        int row_y = 30 + i * 45;
+
+        start_ui.label_icon[i] = lv_label_create(cont);
+        lv_obj_set_pos(start_ui.label_icon[i], 5, row_y);
+        lv_label_set_text(start_ui.label_icon[i], " ");
+        lv_obj_set_style_text_font(start_ui.label_icon[i], &lv_font_montserrat_16, 0);
+
+        lv_obj_t *name = lv_label_create(cont);
+        lv_obj_set_pos(name, 30, row_y);
+        lv_label_set_text(name, names[i]);
+        lv_obj_set_style_text_font(name, &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_color(name, lv_color_white(), 0);
+
+        start_ui.label_status[i] = lv_label_create(cont);
+        lv_obj_set_pos(start_ui.label_status[i], 140, row_y);
+        lv_label_set_text(start_ui.label_status[i], "...");
+        lv_obj_set_style_text_font(start_ui.label_status[i], &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_color(start_ui.label_status[i], LITTER_GREY, 0);
+    }
+
+    start_ui.label_status_text = lv_label_create(page->root);
+    lv_obj_align(start_ui.label_status_text, LV_ALIGN_BOTTOM_MID, 0, -10);
+    lv_label_set_text(start_ui.label_status_text, "Starting up...");
+    lv_obj_set_style_text_font(start_ui.label_status_text, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(start_ui.label_status_text, LITTER_GREY, 0);
 }
 
 static void home_page_on_create(Page *page)
@@ -554,8 +637,8 @@ static void gps_page_on_create(Page *page)
 static lv_obj_t *create_info_box(lv_obj_t *parent, const char *title, const char *init_val)
 {
     lv_obj_t *box = lv_obj_create(parent);
-    lv_obj_set_size(box, 90, 60);                              // 固定大小
-    lv_obj_set_style_bg_color(box, COLOR_DIM, 0); 
+    lv_obj_set_size(box, 90, 60); // 固定大小
+    lv_obj_set_style_bg_color(box, COLOR_DIM, 0);
     lv_obj_set_style_radius(box, 8, 0);
     lv_obj_set_style_border_width(box, 0, 0);
     lv_obj_set_style_pad_all(box, 2, 0);
@@ -971,6 +1054,39 @@ static void timer_manager_callback(lv_timer_t *timer)
     }
 }
 
+static void start_timer_callback(lv_timer_t *timer)
+{
+    for (int i = 0; i < 6; i++)
+    {
+        uint32_t bit = (1 << i);
+        if (init_progress & bit)
+        {
+            if (init_error & bit)
+            {
+                lv_label_set_text(start_ui.label_icon[i], LV_SYMBOL_CLOSE);
+                lv_obj_set_style_text_color(start_ui.label_icon[i], lv_color_hex(0xFF4500), 0);
+                lv_label_set_text(start_ui.label_status[i], "FAIL");
+                lv_obj_set_style_text_color(start_ui.label_status[i], lv_color_hex(0xFF4500), 0);
+            }
+            else
+            {
+                lv_label_set_text(start_ui.label_icon[i], LV_SYMBOL_OK);
+                lv_obj_set_style_text_color(start_ui.label_icon[i], GREEN, 0);
+                lv_label_set_text(start_ui.label_status[i], "OK");
+                lv_obj_set_style_text_color(start_ui.label_status[i], GREEN, 0);
+            }
+        }
+    }
+
+    uint32_t all_bits = ERROR_LCD | ERROR_TOUCH | ERROR_LORA | ERROR_GPS | ERROR_ETH | ERROR_ESP32C6;
+    if ((init_progress & all_bits) == all_bits)
+    {
+        lv_label_set_text(start_ui.label_status_text, "All devices initialized");
+        lv_obj_set_style_text_color(start_ui.label_status_text, GREEN, 0);
+        switch_to_page(&page_list[PAGE_HOME]);
+    }
+}
+
 static void home_timer_callback(lv_timer_t *timer)
 {
     lv_label_set_text_fmt(home_ui.home_time_label, "%02d:%02d", timeinfo.tm_hour, timeinfo.tm_min);
@@ -986,7 +1102,7 @@ static void home_timer_callback(lv_timer_t *timer)
     {
         cnt = 0;
         bool wifi_ok = false;
-#ifdef ESP32C6_USE_UART
+
         String resp;
         wifi_ok = esp32c6_at.sendCmd("AT+CWJAP?", resp, 300) && resp.indexOf("+CWJAP:\"") >= 0;
         if (wifi_ok && set_ui.wifi_ip)
@@ -999,7 +1115,7 @@ static void home_timer_callback(lv_timer_t *timer)
             }
         }
         esp32c6_at.getNTPTime(&timeinfo);
-#endif
+
         if (home_ui.home_wifi_icon)
             lv_obj_set_style_text_color(home_ui.home_wifi_icon, wifi_ok ? GREEN : LITTER_GREY, 0);
         if (set_ui.label_wifi_status)
@@ -1288,7 +1404,6 @@ static void gpio_timer_callback(lv_timer_t *timer)
 
 static void set_timer_callback(lv_timer_t *timer)
 {
-#ifdef ESP32C6_USE_UART
     bool wifi_ok = false;
     String resp;
     wifi_ok = esp32c6_at.sendCmd("AT+CWJAP?", resp, 300) && resp.indexOf("+CWJAP:\"") >= 0;
@@ -1310,7 +1425,6 @@ static void set_timer_callback(lv_timer_t *timer)
         lv_label_set_text(set_ui.wifi_ip, ". . . .");
         lv_obj_set_style_text_color(set_ui.wifi_ip, LITTER_GREY, 0);
     }
-#endif
 }
 
 /*********Pgae Manger*********/
@@ -1453,24 +1567,6 @@ void button_event_cb(lv_event_t *event)
             checked = lv_obj_has_state(obj, LV_STATE_CHECKED);
             if (checked)
             {
-#ifdef ESP32C6_USE_SPI
-                if (esp32c6_slave.connectWifi(WIFI_SSID, WIFI_PASSWORD, result))
-                {
-                    Serial.printf("connect wifi: %s\n", result.c_str());
-                    lv_label_set_text_fmt(set_ui.wifi_ip, "%s", result.c_str());
-                    lv_obj_set_style_text_color(set_ui.wifi_ip, GREEN, 0);
-                    lv_label_set_text(set_ui.label_wifi_status, "Connected");
-                    lv_obj_set_style_text_color(set_ui.label_wifi_status, GREEN, 0);
-                }
-                else
-                {
-                    Serial.printf("WiFi connection failed: %s\n", result.c_str());
-                    lv_label_set_text(set_ui.wifi_ip, "Connection failed");
-                    lv_obj_set_style_text_color(set_ui.wifi_ip, lv_color_hex(0xFF0000), 0);
-                    lv_label_set_text(set_ui.label_wifi_status, "Failed");
-                    lv_obj_set_style_text_color(set_ui.label_wifi_status, lv_color_hex(0xFF0000), 0);
-                }
-#elif ESP32C6_USE_UART
                 esp32c6_at.setWifiMode(ESP32C6_WIFI_MODE_STATION);
                 if (esp32c6_at.connectWifi(WIFI_SSID, WIFI_PASSWORD))
                 {
@@ -1488,37 +1584,16 @@ void button_event_cb(lv_event_t *event)
                     lv_label_set_text(set_ui.label_wifi_status, "Failed");
                     lv_obj_set_style_text_color(set_ui.label_wifi_status, lv_color_hex(0xFF0000), 0);
                 }
-#endif
             }
             else
             {
-#ifdef ESP32C6_USE_SPI
-                if (esp32c6_slave.disconnectWifi(result))
-                {
-                    Serial.printf(result.c_str());
-                }
-#elif ESP32C6_USE_UART
+
                 esp32c6_at.disconnectWifi();
-#endif
             }
 
             break;
         case EVENT_GET_TIME:
-#ifdef ESP32C6_USE_SPI
-            if (esp32c6_slave.getTime(result))
-            {
-                Serial.printf("get time: %s\n", result.c_str());
-                if (stringToTime(result.c_str(), &timeinfo))
-                {
-                    Serial.printf("Time: %02d:%02d:%02d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
-                    Serial.printf("Date: %02d/%02d/%02d\n", timeinfo.tm_mday, timeinfo.tm_mon + 1, timeinfo.tm_year + 1900);
-                }
-                else
-                {
-                    Serial.println("Time conversion failed");
-                }
-            }
-#elif ESP32C6_USE_UART
+
             if (esp32c6_at.getNTPTime(&timeinfo))
             {
                 Serial.printf("Time: %02d:%02d:%02d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
@@ -1528,7 +1603,6 @@ void button_event_cb(lv_event_t *event)
             {
                 Serial.println("getNTPTime failed");
             }
-#endif
             break;
         }
         break;
