@@ -1,0 +1,2 @@
+list(APPEND EXAMPLE_SRCS "${CMAKE_CURRENT_LIST_DIR}/hello_world_main.c")
+list(APPEND EXAMPLE_PRIV_REQUIRES spi_flash)

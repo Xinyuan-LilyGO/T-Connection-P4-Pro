@@ -1,0 +1,4 @@
+# GPIO-only example: no C6 or Wi-Fi transport is needed at boot.
+CONFIG_T_CONNECTION_P4_BSP_ESP32C6=n
+CONFIG_ESP_WIFI_REMOTE_ENABLED=n
+CONFIG_ESP_HOSTED_ENABLED=n

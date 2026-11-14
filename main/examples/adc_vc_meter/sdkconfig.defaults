@@ -1,0 +1,4 @@
+# Sample ADC inputs without starting a C6/Wi-Fi transport at boot.
+CONFIG_T_CONNECTION_P4_BSP_ESP32C6=n
+CONFIG_ESP_WIFI_REMOTE_ENABLED=n
+CONFIG_ESP_HOSTED_ENABLED=n

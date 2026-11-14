@@ -1,0 +1,13 @@
+dependencies:
+  esp32c6_connectivity:
+    path: "../connectivity/esp32c6_connectivity"
+    require: public
+    rules:
+      - if: "$CONFIG{T_CONNECTION_P4_BSP_ESP32C6} == True"
+  jgromes/radiolib:
+    version: "7.7.1"
+  # 拉下来独立库，修改之后在上传源仓库，再修改idf_component.yml
+  # peripheral_drivers_lib:
+  #   git: https://github.com/AQiang77/Peripheral_dirvers_lib.git
+  #   version: "master"
+  #   require: public

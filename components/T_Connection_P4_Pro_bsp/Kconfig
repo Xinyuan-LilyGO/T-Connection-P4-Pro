@@ -1,0 +1,31 @@
+menu "T-Connection-P4-Pro BSP"
+
+    config T_CONNECTION_P4_BSP_ESP32C6
+        bool "Enable BSP ESP32-C6 device facade"
+        default n
+        help
+            Include esp32c6_connectivity and its ESP-Hosted/Wi-Fi dependencies.
+            Configure ESP-Hosted for the board's C6 and SDIO wiring separately.
+            Acquiring the device does not start it. Initialize it explicitly,
+            or set DeviceConfig.initialize_esp32c6 for board initialization.
+
+    config T_CONNECTION_P4_LCD_FRAME_BUFFERS
+        int "LCD DPI frame buffer count"
+        range 1 2
+        default 1
+        help
+            One buffer supports BSP bitmap drawing and software rotation.
+            Two buffers are for native DPI page flipping, e.g. LVGL DIRECT.
+            With two buffers, use get_panel() and the native DPI APIs, rotate
+            pixels in the caller and synchronize buffer reuse with scanout.
+
+    config T_CONNECTION_P4_LCD_READ_ID
+        bool "Read LCD DCS ID during initialization (debug only)"
+        default n
+        help
+            Issue DCS 0x04 before starting the DPI video stream and log the ID.
+            ESP-IDF 5.5.3 waits for the DSI RX FIFO without a software timeout.
+            If the panel does not reply, initialization hangs and the task
+            watchdog triggers. Leave disabled for normal display/touch startup.
+
+endmenu

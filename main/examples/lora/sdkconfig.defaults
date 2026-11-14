@@ -1,0 +1,4 @@
+# LoRa owns SPI2 and GPIO4-8. ESP-Hosted's default SPI transport overlaps
+# these resources and auto-starts before app_main(), so disable it here.
+CONFIG_ESP_WIFI_REMOTE_ENABLED=n
+CONFIG_ESP_HOSTED_ENABLED=n

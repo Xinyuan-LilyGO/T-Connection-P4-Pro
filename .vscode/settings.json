@@ -1,0 +1,36 @@
+{
+  "C_Cpp.intelliSenseEngine": "default",
+  "idf.espIdfPathWin": "d:\\Software\\ESP-IDF_5.5.3\\Espressif\\frameworks\\esp-idf-v5.5.3",
+  "idf.pythonInstallPath": "d:\\Software\\ESP-IDF_5.5.3\\Espressif\\tools\\tools\\idf-python\\3.11.2\\python.exe",
+  "idf.openOcdConfigs": [
+    "board/esp32p4-builtin.cfg"
+  ],
+  "idf.portWin": "COM246",
+  "idf.toolsPathWin": "d:\\Software\\ESP-IDF_5.5.3\\Espressif\\tools",
+
+  // "tConnectionP4.example": "adc_vc_meter",
+  // "tConnectionP4.example": "devices",
+  // "tConnectionP4.example": "ethernet",
+  "tConnectionP4.example": "lvgl_fps_test",
+  // "tConnectionP4.example": "factory",
+  // "tConnectionP4.example": "gps",
+  // "tConnectionP4.example": "input_check",
+  // "tConnectionP4.example": "lcd_touch",
+  // "tConnectionP4.example": "lora",
+  // "tConnectionP4.example": "relay_5v",
+  // "tConnectionP4.example": "rs485_rs232",
+  // "tConnectionP4.example": "sdio_slave",
+  
+  "idf.buildPath": "${workspaceFolder}/build/${config:tConnectionP4.example}",
+  "idf.buildPathWin": "${workspaceFolder}\\build\\${config:tConnectionP4.example}",
+  "idf.cmakeCompilerArgs": [
+    "-G",
+    "Ninja",
+    "-DPYTHON_DEPS_CHECKED=1",
+    "-DESP_PLATFORM=1",
+    "-DT_CONNECTION_P4_EXAMPLE=${config:tConnectionP4.example}"
+  ],
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32p4"
+  }
+}

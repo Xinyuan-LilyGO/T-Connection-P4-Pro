@@ -1,0 +1,172 @@
+ESP-ROM:esp32p4-eco2-20240710
+Build:Jul 10 2024
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ff33ce0,len:0x15e4
+load:0x4ff29ed0,len:0xe28
+load:0x4ff2cbd0,len:0x3560
+entry 0x4ff29eda
+I (25) boot: ESP-IDF v5.5.3 2nd stage bootloader
+I (25) boot: compile time Nov 14 2026 16:03:59
+I (26) boot: Multicore bootloader
+I (27) boot: chip revision: v1.3
+I (28) boot: efuse block revision: v0.3
+I (32) boot.esp32p4: SPI Speed      : 80MHz
+I (36) boot.esp32p4: SPI Mode       : DIO
+I (40) boot.esp32p4: SPI Flash Size : 2MB
+I (43) boot: Enabling RNG early entropy source...
+I (48) boot: Partition Table:
+I (50) boot: ## Label            Usage          Type ST Offset   Length
+I (57) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (70) boot:  2 factory          factory app      00 00 00010000 001f0000
+I (78) boot: End of partition table
+I (80) esp_image: segment 0: paddr=00010020 vaddr=40080020 size=56bd0h (355280) map
+I (141) esp_image: segment 1: paddr=00066bf8 vaddr=30100000 size=00068h (   104) load
+I (143) esp_image: segment 2: paddr=00066c68 vaddr=4ff00000 size=093b0h ( 37808) load
+I (152) esp_image: segment 3: paddr=00070020 vaddr=40000020 size=71b2ch (465708) map
+I (223) esp_image: segment 4: paddr=000e1b54 vaddr=4ff093b0 size=0b97ch ( 47484) load
+I (233) esp_image: segment 5: paddr=000ed4d8 vaddr=4ff14d80 size=06368h ( 25448) load
+I (244) boot: Loaded app from partition at offset 0x10000
+I (244) boot: Disabling RNG early entropy source...
+I (255) hex_psram: vendor id    : 0x0d (AP)
+I (256) hex_psram: Latency      : 0x01 (Fixed)
+I (256) hex_psram: DriveStr.    : 0x00 (25 Ohm)
+I (256) hex_psram: dev id       : 0x03 (generation 4)
+I (261) hex_psram: density      : 0x07 (256 Mbit)
+I (266) hex_psram: good-die     : 0x06 (Pass)
+I (270) hex_psram: SRF          : 0x02 (Slow Refresh)
+I (275) hex_psram: BurstType    : 0x00 ( Wrap)
+I (279) hex_psram: BurstLen     : 0x03 (2048 Byte)
+I (283) hex_psram: BitMode      : 0x01 (X16 Mode)
+I (288) hex_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (293) hex_psram: DriveStrength: 0x00 (1/1)
+I (297) MSPI Timing: Enter psram timing tuning
+I (469) esp_psram: Found 32MB PSRAM device
+I (469) esp_psram: Speed: 200MHz
+I (470) hex_psram: psram CS IO is dedicated
+I (470) cpu_start: Multicore app
+I (932) esp_psram: SPI SRAM memory test OK
+I (941) cpu_start: GPIO 38 and 37 are used as console UART I/O pins
+I (942) cpu_start: Pro cpu start user code
+I (942) cpu_start: cpu freq: 360000000 Hz
+I (944) app_init: Application information:
+I (947) app_init: Project name:     T-Connection-P4-Pro-lvgl_fps_te
+I (953) app_init: App version:      platfromio-1-g9af92d9
+I (959) app_init: Compile time:     Nov 14 2026 16:21:47
+I (964) app_init: ELF file SHA256:  9a1229634...
+I (968) app_init: ESP-IDF:          v5.5.3
+I (972) efuse_init: Min chip rev:     v0.1
+I (976) efuse_init: Max chip rev:     v1.99 
+I (980) efuse_init: Chip rev:         v1.3
+I (984) heap_init: Initializing. RAM available for dynamic allocation:
+I (990) heap_init: At 4FF1D0F0 len 0001DED0 (119 KiB): RETENT_RAM
+I (995) heap_init: At 4FF3AFC0 len 00004BF0 (18 KiB): RAM
+I (1001) heap_init: At 50108080 len 00007F80 (31 KiB): RTCRAM
+I (1006) heap_init: At 30100068 len 00001F98 (7 KiB): TCM
+I (1011) esp_psram: Adding pool of 32768K of PSRAM memory to heap allocator
+I (1019) spi_flash: detected chip: gd
+I (1021) spi_flash: flash io: dio
+W (1024) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I (1037) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1043) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1050) main_task: Started on CPU0
+I (1062) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1063) main_task: Calling app_main()
+I (1191) bsp_display: LCD ID read skipped: IDF DSI RX can block without a panel response
+[I][st7796.cpp][100]+ST7796 MIPI-DSI panel initialized
+I (2131) bsp_display: ST7796 ready: 222x480, RGB888, 1 DSI lane at 480 Mbps, 2 frame buffer(s)
+I (2137) lvgl_fps_test: PARTIAL PSRAM tiles: 0x4809e98c / 0x480a7190, 34560 bytes each (24 rows)
+I (2141) lvgl_fps_test: LVGL 9.2.0 official benchmark: 480x222 RGB888, PARTIAL, rotation=90, SW renderer
+I (2150) lvgl_fps_test: LCD-owned PSRAM double buffers: 0x48000c80 / 0x4804ee00, 319680 bytes each; no third framebuffer
+I (2161) lvgl_fps_test: L2 cache: 512 KiB, line=128 bytes; page-flip retirement=DMA buffer confirmation; LVGL heap in PSRAM
+I (2172) lvgl_fps_test: Internal SRAM: free=148011, largest=57344 bytes
+I (2178) lvgl_fps_test: Refresh period=1 ms; rendered FPS is independent of panel scanout. Summary in about 70 s.
+I (3193) lvgl_fps_test: rendered=56.8 FPS, panel=57.75 Hz, free_psram=32834512, DMA=57.75 Hz, flips=56.8 FPS, submit_wait=3.87 ms
+I (4200) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32834512, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=3.56 ms
+I (5225) lvgl_fps_test: rendered=56.6 FPS, panel=57.56 Hz, free_psram=32834296, DMA=57.56 Hz, flips=56.6 FPS, submit_wait=3.66 ms
+I (6231) lvgl_fps_test: rendered=28.8 FPS, panel=57.65 Hz, free_psram=32834288, DMA=57.65 Hz, flips=28.8 FPS, submit_wait=10.44 ms
+I (7238) lvgl_fps_test: rendered=28.8 FPS, panel=57.60 Hz, free_psram=32834288, DMA=57.60 Hz, flips=28.8 FPS, submit_wait=10.42 ms
+I (8242) lvgl_fps_test: rendered=29.9 FPS, panel=57.77 Hz, free_psram=32834308, DMA=57.77 Hz, flips=29.9 FPS, submit_wait=10.20 ms
+I (9249) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32834308, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=15.74 ms
+I (10256) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32834308, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=15.75 ms
+I (11264) lvgl_fps_test: rendered=56.5 FPS, panel=57.54 Hz, free_psram=32832564, DMA=57.54 Hz, flips=56.5 FPS, submit_wait=15.46 ms
+I (12271) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32832564, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=7.62 ms
+I (13278) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32832564, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=7.67 ms
+I (14284) lvgl_fps_test: rendered=56.7 FPS, panel=57.65 Hz, free_psram=32833548, DMA=57.65 Hz, flips=56.7 FPS, submit_wait=7.78 ms
+I (15292) lvgl_fps_test: rendered=57.5 FPS, panel=57.54 Hz, free_psram=32833548, DMA=57.54 Hz, flips=57.5 FPS, submit_wait=9.65 ms
+I (16298) lvgl_fps_test: rendered=57.7 FPS, panel=57.65 Hz, free_psram=32833548, DMA=57.65 Hz, flips=57.7 FPS, submit_wait=10.14 ms
+I (17304) lvgl_fps_test: rendered=56.7 FPS, panel=57.65 Hz, free_psram=32833548, DMA=57.65 Hz, flips=56.7 FPS, submit_wait=10.30 ms
+I (18312) lvgl_fps_test: rendered=57.5 FPS, panel=57.54 Hz, free_psram=32833544, DMA=57.54 Hz, flips=57.5 FPS, submit_wait=9.96 ms
+I (19318) lvgl_fps_test: rendered=57.7 FPS, panel=57.66 Hz, free_psram=32833544, DMA=57.66 Hz, flips=57.7 FPS, submit_wait=10.40 ms
+I (20328) lvgl_fps_test: rendered=53.5 FPS, panel=57.42 Hz, free_psram=32833348, DMA=57.42 Hz, flips=53.5 FPS, submit_wait=10.26 ms
+I (21369) lvgl_fps_test: rendered=19.2 FPS, panel=57.64 Hz, free_psram=32833348, DMA=57.64 Hz, flips=19.2 FPS, submit_wait=6.92 ms
+I (22410) lvgl_fps_test: rendered=19.2 FPS, panel=57.64 Hz, free_psram=32833348, DMA=57.64 Hz, flips=19.2 FPS, submit_wait=6.61 ms
+I (23418) lvgl_fps_test: rendered=25.8 FPS, panel=57.54 Hz, free_psram=32834216, DMA=57.54 Hz, flips=25.8 FPS, submit_wait=9.66 ms
+I (24421) lvgl_fps_test: rendered=57.8 FPS, panel=57.83 Hz, free_psram=32834216, DMA=57.83 Hz, flips=57.8 FPS, submit_wait=15.71 ms
+I (25428) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32834216, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=15.80 ms
+I (26456) lvgl_fps_test: rendered=50.6 FPS, panel=57.39 Hz, free_psram=32830964, DMA=57.39 Hz, flips=50.6 FPS, submit_wait=14.62 ms
+I (27480) lvgl_fps_test: rendered=20.5 FPS, panel=57.62 Hz, free_psram=32830964, DMA=57.62 Hz, flips=20.5 FPS, submit_wait=13.03 ms
+I (28522) lvgl_fps_test: rendered=19.2 FPS, panel=57.58 Hz, free_psram=32830964, DMA=57.58 Hz, flips=19.2 FPS, submit_wait=9.06 ms
+I (29563) lvgl_fps_test: rendered=17.3 FPS, panel=57.64 Hz, free_psram=32830964, DMA=57.64 Hz, flips=17.3 FPS, submit_wait=7.93 ms
+I (30605) lvgl_fps_test: rendered=14.4 FPS, panel=57.58 Hz, free_psram=32830964, DMA=57.58 Hz, flips=14.4 FPS, submit_wait=11.94 ms
+I (31608) lvgl_fps_test: rendered=26.9 FPS, panel=57.83 Hz, free_psram=32833164, DMA=57.83 Hz, flips=26.9 FPS, submit_wait=11.78 ms
+I (32615) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32833164, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=15.30 ms
+I (33622) lvgl_fps_test: rendered=57.6 FPS, panel=57.60 Hz, free_psram=32833164, DMA=57.60 Hz, flips=57.6 FPS, submit_wait=15.13 ms
+I (34622) lvgl_fps_test: rendered=49.0 FPS, panel=57.00 Hz, free_psram=32833232, DMA=57.00 Hz, flips=49.0 FPS, submit_wait=13.41 ms
+I (35622) lvgl_fps_test: rendered=27.0 FPS, panel=58.00 Hz, free_psram=32833232, DMA=58.00 Hz, flips=27.0 FPS, submit_wait=8.09 ms
+I (36628) lvgl_fps_test: rendered=16.9 FPS, panel=57.65 Hz, free_psram=32833232, DMA=57.65 Hz, flips=16.9 FPS, submit_wait=9.41 ms
+I (37653) lvgl_fps_test: rendered=20.5 FPS, panel=57.56 Hz, free_psram=32833124, DMA=57.56 Hz, flips=20.5 FPS, submit_wait=10.01 ms
+I (38660) lvgl_fps_test: rendered=28.8 FPS, panel=57.60 Hz, free_psram=32833124, DMA=57.60 Hz, flips=28.8 FPS, submit_wait=8.65 ms
+I (39667) lvgl_fps_test: rendered=28.8 FPS, panel=57.60 Hz, free_psram=32833124, DMA=57.60 Hz, flips=28.8 FPS, submit_wait=8.79 ms
+I (40667) lvgl_fps_test: rendered=28.0 FPS, panel=57.00 Hz, free_psram=32833220, DMA=57.00 Hz, flips=28.0 FPS, submit_wait=8.29 ms
+I (41667) lvgl_fps_test: rendered=27.0 FPS, panel=58.00 Hz, free_psram=32833220, DMA=58.00 Hz, flips=27.0 FPS, submit_wait=8.58 ms
+I (42667) lvgl_fps_test: rendered=16.0 FPS, panel=58.00 Hz, free_psram=32833220, DMA=58.00 Hz, flips=16.0 FPS, submit_wait=8.95 ms
+I (43667) lvgl_fps_test: rendered=20.0 FPS, panel=57.00 Hz, free_psram=32833212, DMA=57.00 Hz, flips=20.0 FPS, submit_wait=10.85 ms
+I (44667) lvgl_fps_test: rendered=28.0 FPS, panel=58.00 Hz, free_psram=32833212, DMA=58.00 Hz, flips=28.0 FPS, submit_wait=9.21 ms
+I (45667) lvgl_fps_test: rendered=16.0 FPS, panel=57.00 Hz, free_psram=32833212, DMA=57.00 Hz, flips=16.0 FPS, submit_wait=7.69 ms
+I (46681) lvgl_fps_test: rendered=17.8 FPS, panel=58.18 Hz, free_psram=32774236, DMA=58.18 Hz, flips=17.8 FPS, submit_wait=8.56 ms
+I (47688) lvgl_fps_test: rendered=28.8 FPS, panel=57.60 Hz, free_psram=32774236, DMA=57.60 Hz, flips=28.8 FPS, submit_wait=9.73 ms
+I (48694) lvgl_fps_test: rendered=28.8 FPS, panel=57.65 Hz, free_psram=32774236, DMA=57.65 Hz, flips=28.8 FPS, submit_wait=9.64 ms
+I (49701) lvgl_fps_test: rendered=28.8 FPS, panel=57.60 Hz, free_psram=32774236, DMA=57.60 Hz, flips=28.8 FPS, submit_wait=9.59 ms
+I (50708) lvgl_fps_test: rendered=28.8 FPS, panel=57.60 Hz, free_psram=32774236, DMA=57.60 Hz, flips=28.8 FPS, submit_wait=9.70 ms
+[Warn]	(50.328, +50328)	 lv_demo_widgets: LV_FONT_MONTSERRAT_20 is not enabled for the widgets demo. Using LV_FONT_DEFAULT instead. lv_demo_widgets.c:143
+I (51736) lvgl_fps_test: rendered=25.3 FPS, panel=57.37 Hz, free_psram=32797496, DMA=57.37 Hz, flips=25.3 FPS, submit_wait=8.73 ms
+I (52747) lvgl_fps_test: rendered=28.7 FPS, panel=57.40 Hz, free_psram=32797496, DMA=57.40 Hz, flips=28.7 FPS, submit_wait=6.39 ms
+I (53752) lvgl_fps_test: rendered=28.9 FPS, panel=57.71 Hz, free_psram=32797496, DMA=57.71 Hz, flips=28.9 FPS, submit_wait=10.20 ms
+I (54756) lvgl_fps_test: rendered=28.9 FPS, panel=57.74 Hz, free_psram=32797496, DMA=57.74 Hz, flips=28.9 FPS, submit_wait=10.14 ms
+I (55766) lvgl_fps_test: rendered=28.7 FPS, panel=57.45 Hz, free_psram=32797492, DMA=57.45 Hz, flips=28.7 FPS, submit_wait=11.46 ms
+I (56770) lvgl_fps_test: rendered=28.9 FPS, panel=57.77 Hz, free_psram=32797492, DMA=57.77 Hz, flips=28.9 FPS, submit_wait=9.75 ms
+I (57777) lvgl_fps_test: rendered=28.8 FPS, panel=57.57 Hz, free_psram=32797492, DMA=57.57 Hz, flips=28.8 FPS, submit_wait=10.03 ms
+I (58787) lvgl_fps_test: rendered=28.7 FPS, panel=57.45 Hz, free_psram=32797492, DMA=57.45 Hz, flips=28.7 FPS, submit_wait=6.07 ms
+I (59790) lvgl_fps_test: rendered=26.9 FPS, panel=57.83 Hz, free_psram=32797480, DMA=57.83 Hz, flips=26.9 FPS, submit_wait=6.61 ms
+I (60800) lvgl_fps_test: rendered=28.7 FPS, panel=57.43 Hz, free_psram=32797480, DMA=57.43 Hz, flips=28.7 FPS, submit_wait=7.79 ms
+I (61804) lvgl_fps_test: rendered=28.9 FPS, panel=57.74 Hz, free_psram=32797480, DMA=57.74 Hz, flips=28.9 FPS, submit_wait=5.45 ms
+I (62811) lvgl_fps_test: rendered=28.8 FPS, panel=57.62 Hz, free_psram=32797480, DMA=57.62 Hz, flips=28.8 FPS, submit_wait=8.75 ms
+I (63838) lvgl_fps_test: rendered=26.3 FPS, panel=57.45 Hz, free_psram=32797480, DMA=57.45 Hz, flips=26.3 FPS, submit_wait=5.72 ms
+I (64859) lvgl_fps_test: rendered=28.4 FPS, panel=57.76 Hz, free_psram=32797480, DMA=57.76 Hz, flips=28.4 FPS, submit_wait=5.43 ms
+I (65904) lvgl_fps_test: rendered=20.1 FPS, panel=57.42 Hz, free_psram=32797480, DMA=57.42 Hz, flips=20.1 FPS, submit_wait=10.45 ms
+I (66929) lvgl_fps_test: rendered=19.5 FPS, panel=57.59 Hz, free_psram=32797480, DMA=57.59 Hz, flips=19.5 FPS, submit_wait=11.95 ms
+I (67932) lvgl_fps_test: rendered=21.9 FPS, panel=57.79 Hz, free_psram=32797480, DMA=57.79 Hz, flips=21.9 FPS, submit_wait=8.98 ms
+I (68939) lvgl_fps_test: rendered=27.8 FPS, panel=57.63 Hz, free_psram=32797480, DMA=57.63 Hz, flips=27.8 FPS, submit_wait=5.75 ms
+I (69949) lvgl_fps_test: rendered=26.7 FPS, panel=57.43 Hz, free_psram=32797480, DMA=57.43 Hz, flips=26.7 FPS, submit_wait=5.94 ms
+I (70956) lvgl_fps_test: rendered=28.8 FPS, panel=57.57 Hz, free_psram=32797480, DMA=57.57 Hz, flips=28.8 FPS, submit_wait=8.50 ms
+Benchmark Summary (9.2.0 )
+Name, Avg. CPU, Avg. FPS, Avg. time, render time, flush time
+Empty screen, 84%, 51, 15, 7, 8
+Moving wallpaper, 97%, 28, 31, 16, 15
+Single rectangle, 95%, 57, 16, 0, 16
+Multiple rectangles, 95%, 57, 15, 5, 10
+Multiple RGB images, 95%, 59, 14, 3, 11
+Multiple ARGB images, 95%, 58, 14, 3, 11
+Rotated ARGB images, 97%, 19, 49, 38, 11
+Multiple labels, 95%, 57, 16, 0, 16
+Screen sized text, 97%, 17, 55, 39, 16
+Multiple arcs, 95%, 57, 15, 0, 15
+Containers, 41%, 39, 15, 5, 10
+Containers with overlay, 91%, 28, 31, 17, 14
+Containers with opa, 45%, 39, 16, 6, 10
+Containers with opa_layer, 46%, 39, 18, 9, 9
+Containers with scrolling, 94%, 28, 31, 15, 16
+Widgets demo, 97%, 26, 26, 15, 11
+All scenes avg.,84%, 41, 23, 11, 12
