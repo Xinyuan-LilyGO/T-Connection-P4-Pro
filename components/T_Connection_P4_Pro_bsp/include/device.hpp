@@ -35,6 +35,9 @@ public:
     [[nodiscard]] esp_err_t read_current(AdcCurrentInput input, AdcCurrentReading &data,
                                          std::uint16_t samples = 16) noexcept
     { return adc_read_current(input, data, samples); }
+    [[nodiscard]] esp_err_t read_frequency_voltage(AdcFrequencyVoltageReading &data,
+                                                   std::uint16_t samples = 16) noexcept
+    { return adc_read_frequency_voltage(data, samples); }
     [[nodiscard]] esp_err_t deinit() noexcept { return adc_deinit(); }
 };
 
@@ -91,6 +94,7 @@ public:
     TouchDevice &operator=(const TouchDevice &) = delete;
     [[nodiscard]] esp_err_t init() noexcept;
     [[nodiscard]] esp_err_t read(TouchData &data) noexcept { return touch_read(data); }
+    [[nodiscard]] std::uint32_t interrupt_count() const noexcept { return touch_interrupt_count(); }
     [[nodiscard]] esp_err_t deinit() noexcept { return touch_deinit(); }
 };
 

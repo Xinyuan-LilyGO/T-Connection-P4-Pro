@@ -37,6 +37,15 @@ struct AdcCurrentReading
     bool saturated{false};     ///< At least one sample reached raw full scale.
 };
 
+/** Calibrated voltage measured directly on the LM331 FIN_VO net (GPIO21). */
+struct AdcFrequencyVoltageReading
+{
+    int raw{0};                 ///< Rounded average of 12-bit ADC samples.
+    int adc_voltage_mv{0};      ///< Rounded average of calibrated GPIO21 voltage, mV.
+    float voltage_v{0};         ///< FIN_VO voltage at the GPIO21 pad, V.
+    bool saturated{false};     ///< At least one sample reached raw full scale.
+};
+
 /** Initialize supported ADC_1_PIN..ADC_6_PIN inputs in oneshot mode, 12-bit,
  * 12 dB attenuation, with per-channel eFuse curve-fitting calibration.
  * Unsupported GPIOs are logged and skipped; reading them returns
@@ -72,6 +81,14 @@ struct AdcCurrentReading
  */
 [[nodiscard]] esp_err_t adc_read_current(AdcCurrentInput input, AdcCurrentReading &data,
                                         std::uint16_t samples = 16) noexcept;
+
+/** Read the LM331 frequency-to-voltage output on FIN_VO (GPIO21).
+ * The result is the voltage at the ESP32-P4 pad; no board divider factor is
+ * applied. Average 1..256 calibrated samples and report ADC clipping in
+ * saturated. data is unchanged on error.
+ */
+[[nodiscard]] esp_err_t adc_read_frequency_voltage(AdcFrequencyVoltageReading &data,
+                                                   std::uint16_t samples = 16) noexcept;
 
 /** Release all owned calibration handles and ADC units. Safe before init.
  * On a teardown error stop reads and retry deinit before initializing again.

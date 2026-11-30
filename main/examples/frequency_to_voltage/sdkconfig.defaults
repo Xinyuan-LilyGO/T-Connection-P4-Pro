@@ -1,0 +1,4 @@
+# FIN_VO is an onboard analog input; no ESP32-C6/Wi-Fi transport is needed.
+CONFIG_T_CONNECTION_P4_BSP_ESP32C6=n
+CONFIG_ESP_WIFI_REMOTE_ENABLED=n
+CONFIG_ESP_HOSTED_ENABLED=n

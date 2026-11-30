@@ -1,0 +1,13 @@
+/build/
+/.agents/
+/.cache/
+/.codex/
+/.devcontainer
+test
+.clangd
+.gitgnore
+managed_components
+hardware/pcb_files
+hardware/old_version
+tests
+tmp

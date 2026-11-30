@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <esp_err.h>
 #include <pdl/drivers/touch/hyn_chip/hyn_chip.hpp>
 
@@ -17,14 +18,24 @@ using TouchData = pdl::touch::HynTouchData;
 [[nodiscard]] esp_err_t touch_init() noexcept;
 
 /**
- * Read and acknowledge a report when the active-low INT pin is asserted.
+ * Read and acknowledge a report after a latched falling INT edge or while the
+ * active-low INT pin is asserted. Edges during I2C remain pending for the next
+ * read; multiple edges coalesce to the controller's current report.
  * ESP_ERR_NOT_FINISHED means no new report; preserve the previous input state.
- * On ESP_OK, only update touch state if data.has_touch is true. A zero-contact
- * touch report means release. Iterate point_count (includes release records),
- * not finger_count. Coordinates are raw controller values, without scaling.
+ * On ESP_OK, update pointer state only when data.has_touch is true. A
+ * zero-contact touch report means release. Key-only reports have
+ * data.key_count > 0 and data.keys[i].pressed even when has_touch is false;
+ * applications must handle those separately. Iterate point_count (includes
+ * release records), not finger_count. Coordinates are raw controller values,
+ * without scaling.
  * data remains unchanged on error or when there is no new report.
  */
 [[nodiscard]] esp_err_t touch_read(TouchData &data) noexcept;
+
+/** Cumulative falling INT edges (wraps at 2^32); safe from task context.
+ * Does not reset across deinit/init. Useful for measuring missed/coalesced reports.
+ */
+[[nodiscard]] std::uint32_t touch_interrupt_count() noexcept;
 
 /** Release the controller transport and its I2C bus. Safe before init, too. */
 [[nodiscard]] esp_err_t touch_deinit() noexcept;

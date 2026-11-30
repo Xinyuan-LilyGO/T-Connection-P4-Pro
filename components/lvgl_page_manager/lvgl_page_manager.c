@@ -61,6 +61,14 @@ static const char *LV_PM_TAG = "lv_page_mgr";
 #define LV_PM_TASK_TICK 10
 #endif
 
+#ifndef LV_PM_TASK_MIN_DELAY_MS
+#define LV_PM_TASK_MIN_DELAY_MS 2
+#endif
+
+#ifndef LV_PM_TASK_MAX_DELAY_MS
+#define LV_PM_TASK_MAX_DELAY_MS 20
+#endif
+
 typedef uintptr_t ui_msg_t;
 
 #if defined(LV_PM_PLATFORM_RTTHREAD)
@@ -446,13 +454,13 @@ static void lvgl_task_entry(void *parameter)
         uint32_t delay_ms = UI_LVGL_HANDLER();
         platform_mutex_unlock(lvgl_mutex);
 
-        if (delay_ms < 2)
+        if (delay_ms < LV_PM_TASK_MIN_DELAY_MS)
         {
-            delay_ms = 2;
+            delay_ms = LV_PM_TASK_MIN_DELAY_MS;
         }
-        else if (delay_ms > 20)
+        else if (delay_ms > LV_PM_TASK_MAX_DELAY_MS)
         {
-            delay_ms = 20;
+            delay_ms = LV_PM_TASK_MAX_DELAY_MS;
         }
         platform_delay_ms(delay_ms);
     }
@@ -489,8 +497,8 @@ static void menu_app_ui_init(void)
     lv_style_set_border_width(&screen_style, 0);
     lv_style_set_pad_all(&screen_style, 0);
     lv_style_set_opa(&screen_style, LV_OPA_COVER);
-    lv_style_set_bg_color(&screen_style, lv_color_hex(LV_COLOR_THEME_BLACK));
-    lv_style_set_text_color(&screen_style, lv_color_hex(LV_COLOR_THEME_WHITE));
+    lv_style_set_bg_color(&screen_style, lv_color_black());
+    lv_style_set_text_color(&screen_style, lv_color_white());
 
     current_page = &page_list[PAGE_START];
     last_page = &page_list[PAGE_START];

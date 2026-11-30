@@ -84,6 +84,8 @@ typedef int rt_err_t;
 typedef enum {
     PAGE_START = 0,
     PAGE_HOME,
+    PAGE_GPS,
+    PAGE_SERIAL,
     PAGE_MUSIC,
     PAGE_RECORD,
     PAGE_CAMERA,
@@ -94,6 +96,8 @@ typedef enum {
     PAGE_SENSOR,
     PAGE_SELF_TEST,
     PAGE_SELF_TEST_RUN,
+    PAGE_ADC_METER,
+    PAGE_INPUT_CHECK,
     PAGE_SIZE,
 } PageType;
 

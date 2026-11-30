@@ -1,0 +1,25 @@
+menu "Factory connectivity"
+
+    config FACTORY_WIFI_SSID
+        string "Wi-Fi SSID (2.4 GHz)"
+        default "LilyGo-AABB"
+        help
+            Fallback network used when no valid Wi-Fi profile is saved by SET.
+
+    config FACTORY_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default "xinyuandianzi"
+        help
+            Password for the fallback network. A profile saved by SET takes priority.
+
+    config FACTORY_NTP_SERVER
+        string "NTP server"
+        default "pool.ntp.org"
+
+    config FACTORY_TIMEZONE
+        string "POSIX time zone"
+        default "CST-8"
+        help
+            CST-8 displays China Standard Time (UTC+08:00).
+
+endmenu

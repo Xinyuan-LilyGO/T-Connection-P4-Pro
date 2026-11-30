@@ -11,8 +11,8 @@
   // "tConnectionP4.example": "adc_vc_meter",
   // "tConnectionP4.example": "devices",
   // "tConnectionP4.example": "ethernet",
-  "tConnectionP4.example": "lvgl_fps_test",
-  // "tConnectionP4.example": "factory",
+  // "tConnectionP4.example": "lvgl_fps_test",
+  "tConnectionP4.example": "factory",
   // "tConnectionP4.example": "gps",
   // "tConnectionP4.example": "input_check",
   // "tConnectionP4.example": "lcd_touch",
@@ -32,5 +32,7 @@
   ],
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32p4"
-  }
+  },
+  "idf.currentSetup": "D:\\Software\\ESP_IDF\\.espressif\\v5.5.3\\esp-idf",
+  "idf.port": "COM246"
 }

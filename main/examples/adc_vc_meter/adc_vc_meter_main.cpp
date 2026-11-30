@@ -7,66 +7,66 @@
 
 namespace
 {
-constexpr char TAG[] = "adc_vc_meter";
-constexpr std::uint16_t kSamples = 16;
-constexpr std::uint32_t kLogIntervalMs = 1000;
+    constexpr char TAG[] = "adc_vc_meter";
+    constexpr std::uint16_t kSamples = 16;
+    constexpr std::uint32_t kLogIntervalMs = 1000;
 
-struct VoltageInput
-{
-    bsp::AdcInput input;
-    int gpio;
-};
-
-struct CurrentInput
-{
-    bsp::AdcCurrentInput input;
-    int gpio;
-};
-
-// ADC4 is wired to GPIO13, which is not an ADC-capable pad on ESP32-P4.
-constexpr VoltageInput kVoltageInputs[]{
-    {bsp::AdcInput::input1, ADC_1_PIN},
-    {bsp::AdcInput::input2, ADC_2_PIN},
-    {bsp::AdcInput::input3, ADC_3_PIN},
-};
-constexpr CurrentInput kCurrentInputs[]{
-    {bsp::AdcCurrentInput::input5, ADC_5_PIN},
-    {bsp::AdcCurrentInput::input6, ADC_6_PIN},
-};
-
-void log_voltage(bsp::AdcDevice &adc, const VoltageInput &input)
-{
-    bsp::AdcReading reading{};
-    const esp_err_t error = adc.read(input.input, reading, kSamples);
-    if (error != ESP_OK)
+    struct VoltageInput
     {
-        ESP_LOGE(TAG, "ADC%u GPIO%d: voltage read failed: %s",
-                 static_cast<unsigned>(input.input), input.gpio, esp_err_to_name(error));
-        return;
+        bsp::AdcInput input;
+        int gpio;
+    };
+
+    struct CurrentInput
+    {
+        bsp::AdcCurrentInput input;
+        int gpio;
+    };
+
+    // ADC4 is wired to GPIO13, which is not an ADC-capable pad on ESP32-P4.
+    constexpr VoltageInput kVoltageInputs[]{
+        {bsp::AdcInput::input1, ADC_1_PIN},
+        {bsp::AdcInput::input2, ADC_2_PIN},
+        {bsp::AdcInput::input3, ADC_3_PIN},
+    };
+    constexpr CurrentInput kCurrentInputs[]{
+        {bsp::AdcCurrentInput::input5, ADC_5_PIN},
+        {bsp::AdcCurrentInput::input6, ADC_6_PIN},
+    };
+
+    void log_voltage(bsp::AdcDevice &adc, const VoltageInput &input)
+    {
+        bsp::AdcReading reading{};
+        const esp_err_t error = adc.read(input.input, reading, kSamples);
+        if (error != ESP_OK)
+        {
+            ESP_LOGE(TAG, "ADC%u GPIO%d: voltage read failed: %s",
+                     static_cast<unsigned>(input.input), input.gpio, esp_err_to_name(error));
+            return;
+        }
+
+        ESP_LOGI(TAG, "ADC%u GPIO%d: voltage=%.3f V (ADC=%d mV, raw=%d, clipped=%s)",
+                 static_cast<unsigned>(input.input), input.gpio,
+                 static_cast<double>(reading.input_voltage_v), reading.adc_voltage_mv,
+                 reading.raw, reading.saturated ? "yes" : "no");
     }
 
-    ESP_LOGI(TAG, "ADC%u GPIO%d: voltage=%.3f V (ADC=%d mV, raw=%d, clipped=%s)",
-             static_cast<unsigned>(input.input), input.gpio,
-             static_cast<double>(reading.input_voltage_v), reading.adc_voltage_mv,
-             reading.raw, reading.saturated ? "yes" : "no");
-}
-
-void log_current(bsp::AdcDevice &adc, const CurrentInput &input)
-{
-    bsp::AdcCurrentReading reading{};
-    const esp_err_t error = adc.read_current(input.input, reading, kSamples);
-    if (error != ESP_OK)
+    void log_current(bsp::AdcDevice &adc, const CurrentInput &input)
     {
-        ESP_LOGE(TAG, "ADC%u GPIO%d: current read failed: %s",
-                 static_cast<unsigned>(input.input), input.gpio, esp_err_to_name(error));
-        return;
-    }
+        bsp::AdcCurrentReading reading{};
+        const esp_err_t error = adc.read_current(input.input, reading, kSamples);
+        if (error != ESP_OK)
+        {
+            ESP_LOGE(TAG, "ADC%u GPIO%d: current read failed: %s",
+                     static_cast<unsigned>(input.input), input.gpio, esp_err_to_name(error));
+            return;
+        }
 
-    ESP_LOGI(TAG, "ADC%u GPIO%d: current=%.3f mA (ADC=%d mV, raw=%d, clipped=%s)",
-             static_cast<unsigned>(input.input), input.gpio,
-             static_cast<double>(reading.current_ma), reading.adc_voltage_mv,
-             reading.raw, reading.saturated ? "yes" : "no");
-}
+        ESP_LOGI(TAG, "ADC%u GPIO%d: current=%.3f mA (ADC=%d mV, raw=%d, clipped=%s)",
+                 static_cast<unsigned>(input.input), input.gpio,
+                 static_cast<double>(reading.current_ma), reading.adc_voltage_mv,
+                 reading.raw, reading.saturated ? "yes" : "no");
+    }
 } // namespace
 
 extern "C" void app_main()

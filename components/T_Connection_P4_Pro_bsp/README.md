@@ -140,9 +140,15 @@ void read_opto_input()
 
 ## ADC 输入电压和电流
 
-`adc.hpp` 提供 `adc_init()`、`adc_read()`、`adc_read_current()`、`adc_deinit()`，也可以使用
+`adc.hpp` 提供 `adc_init()`、`adc_read()`、`adc_read_current()`、
+`adc_read_frequency_voltage()`、`adc_deinit()`，也可以使用
 `device.hpp` 中的 `bsp::get_adc()` 对象。两种接口共享硬件状态；单独使用函数接口时，
 若还会调用板级 GPIO 初始化，应先调用 `bsp::gpio_init()`，以免之后重新配置 ADC 引脚。
+
+LM331 频率转电压电路的 `FIN_VO` 接 GPIO21，可通过
+`adc_read_frequency_voltage()` 或 `bsp::get_adc().read_frequency_voltage()` 读取。
+该接口返回 GPIO21 引脚的校准电压，不套用电压输入的 147/47 分压比例，也不按
+160 Ω 换算电流；GPIO21 由 BSP 配置为 ADC 输入，不应再作为普通输出使用。
 
 四路电压输入按 100 kΩ 上臂、47 kΩ 下臂、运放电压跟随器和 1 kΩ / 100 nF
 滤波电路处理，`INPUT电压 = ADC引脚电压 × 147 / 47`。GPIO22/23 的电流检测输入
@@ -157,6 +163,7 @@ void read_opto_input()
 | `bsp::AdcInput::input4` | 13 | **不支持 ADC，需核对硬件接线** |
 | `bsp::AdcCurrentInput::input5` | 22 | ADC1 channel 6，160 Ω 电流检测 |
 | `bsp::AdcCurrentInput::input6` | 23 | ADC1 channel 7，160 Ω 电流检测 |
+| `read_frequency_voltage()` | 21 | ADC1 channel 5，LM331 `FIN_VO` 电压 |
 
 驱动通过 ESP-IDF 根据 `pins.hpp` 查询映射，不把输入编号当成芯片 ADC 通道号。
 GPIO13 无法用软件变成 ADC 引脚，保持现有定义时，初始化跳过第四路并记录警告，
@@ -286,6 +293,17 @@ mirror/swap_xy 或渲染框架的软件旋转。
 像素范围后，可用 `display.native_to_logical(x, y)` 转为当前旋转后的逻辑坐标。
 此函数不会缩放原始报点，越界时返回 `ESP_ERR_INVALID_ARG` 且不修改坐标。
 旋转、绘图、坐标转换与释放应在任务上下文串行执行。
+
+触摸 INT 使用下降沿中断记录待处理状态，任务读取时即使引脚已经恢复高电平，
+仍读取并确认报告；同时保留低电平检查以覆盖启动时已有效的 INT。
+待处理状态在 I2C 之前取走，读取/ACK 期间到达的新中断会保留至下一次读取。
+多个中断合并为一次读取控制器当前报告，不把它当作硬件 FIFO；ISR 不执行 I2C。
+`touch.interrupt_count()` / `touch_interrupt_count()` 返回累计下降沿数，跨重新初始化保留，
+32 位溢出后回绕，可用于诊断触摸报告频率。释放仅移除触摸自己的中断处理器，
+保留供 LoRa 等外设共享的 GPIO ISR 服务。
+
+主机回归检查可执行 `python components/T_Connection_P4_Pro_bsp/host_tests/touch_irq/run.py`，
+使用 C++17 工具链，覆盖短脉冲、读取期间中断、低电平回退与初始化/释放失败后的恢复。
 
 `main/examples/lcd_touch/lcd_touch_main.cpp` 中修改 `kRotation` 即可检查四个
 角度，例程按逻辑宽高分块绘制五色条，不需要第二个整帧缓冲。

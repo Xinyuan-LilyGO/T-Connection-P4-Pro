@@ -42,7 +42,7 @@
 #define RS232_RX_PIN 45
 #define RS232_TX_PIN 48
 
-// Boot button, relay, analog inputs, and current output.
+// Boot button, relay, analog inputs, and LM331 frequency-to-voltage output.
 // GPIO35 is also assigned to IP101_RMII_TXD1_PIN in the board configuration.
 #define ESP32P4_BOOT_PIN 35
 #define RELAY_PIN 36
@@ -51,10 +51,9 @@
 #define ADC_3_PIN 20 
 // GPIO13 has no ADC on ESP32-P4. Confirm board wiring before changing this;
 // the BSP voltage API reports input4 as ESP_ERR_NOT_SUPPORTED with this map.
-#define ADC_4_PIN 13 //IO13 不支持ADC功能，硬件更换引脚
 #define ADC_5_PIN 22 //VIN_MAX=20MA*160R=3.2V
 #define ADC_6_PIN 23 //VIN_MAX=20MA*160R=3.2V
-#define I_OUT_PIN 21 
+#define FIN_VO_PIN 21 // LM331 FIN_VO, ESP32-P4 ADC1 channel 5
 
 // IP101 Ethernet PHY.
 #define IP101_PHY_ADDR 1

@@ -107,8 +107,7 @@ namespace bsp
             {static_cast<gpio_num_t>(TOUCH_RST_PIN), 1},
             {static_cast<gpio_num_t>(LORA_SX1262_RST_PIN), 1},
             {static_cast<gpio_num_t>(GPS_L76K_WUP_PIN), 0},
-            {static_cast<gpio_num_t>(RELAY_PIN), 0},
-            {static_cast<gpio_num_t>(I_OUT_PIN), 0},
+            {static_cast<gpio_num_t>(RELAY_PIN), 1},
 #ifdef GPIO_OUT1_PIN
             {static_cast<gpio_num_t>(GPIO_OUT1_PIN), 0},
 #endif
@@ -133,7 +132,7 @@ namespace bsp
             }
         }
 
-        constexpr std::array<GpioInputConfig, 8> inputs{{
+        constexpr std::array<GpioInputConfig, 9> inputs{{
             {static_cast<gpio_num_t>(ESP32P4_BOOT_PIN), GPIO_PULLUP_ENABLE},
             {static_cast<gpio_num_t>(TOUCH_INT_PIN), GPIO_PULLUP_ENABLE},
             {static_cast<gpio_num_t>(LORA_SX1262_BUSY_PIN), GPIO_PULLUP_DISABLE},
@@ -141,7 +140,7 @@ namespace bsp
             {static_cast<gpio_num_t>(ADC_1_PIN), GPIO_PULLUP_DISABLE},
             {static_cast<gpio_num_t>(ADC_2_PIN), GPIO_PULLUP_DISABLE},
             {static_cast<gpio_num_t>(ADC_3_PIN), GPIO_PULLUP_DISABLE},
-            {static_cast<gpio_num_t>(ADC_4_PIN), GPIO_PULLUP_DISABLE},
+            {static_cast<gpio_num_t>(FIN_VO_PIN), GPIO_PULLUP_DISABLE},
         }};
 
         for (const auto &input : inputs)

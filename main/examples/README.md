@@ -14,6 +14,7 @@
 | `gps` | `bsp::get_l76k()` → `l76k.init()` / `read()` / `get_diagnostics()` |
 | `rs485_rs232` | `bsp::rs485_init()` / `rs232_init()` → `write()` / `read()`，两路每约 2 秒发送消息并打印接收数据 |
 | `adc_vc_meter` | `bsp::get_adc()` → `init()` / `read()` / `read_current()`，每约 1 秒打印三路电压和两路电流 |
+| `frequency_to_voltage` | 通过 `bsp::get_adc().read_frequency_voltage()` 读取 LM331 的 FIN_VO（GPIO21） |
 | `relay_5v` | 使用 `RELAY_PIN`（GPIO36）和 ESP-IDF GPIO 驱动，每 2 秒切换一次继电器，低电平吸合 |
 | `input_check` | `bsp::gpio_inputs_init()` / `gpio_input_read()` 检测 OUT3～OUT8，内部下拉，示例执行 30 ms 消抖及每秒汇总打印 |
 | `lora` | `bsp::lora_init()` → `SX1276 *` → RadioLib `transmit()` / `startReceive()` / `readData()` |

@@ -1,4 +1,16 @@
 dependencies:
+  esp32c6_connectivity:
+    dependencies:
+    - name: idf
+      version: '>=5.5,<5.6'
+    - name: espressif/esp_hosted
+      version: 2.12.13
+    - name: espressif/esp_wifi_remote
+      version: 1.6.4
+    source:
+      path: E:\PRJ\ESP32-P4\T-Connection-P4-Pro\components\connectivity\esp32c6_connectivity
+      type: local
+    version: '*'
   espressif/eppp_link:
     component_hash: c1369b37f2b0b427b198ae14e07e7547d3da92b95fe4dc7f949e5de560b35f21
     dependencies:
@@ -89,6 +101,7 @@ dependencies:
       type: service
     version: 9.2.0
 direct_dependencies:
+- esp32c6_connectivity
 - espressif/esp_hosted
 - espressif/esp_wifi_remote
 - idf

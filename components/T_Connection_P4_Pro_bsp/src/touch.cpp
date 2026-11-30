@@ -6,8 +6,10 @@
 
 #include <driver/gpio.h>
 #include <driver/i2c_master.h>
+#include <esp_attr.h>
 #include <esp_check.h>
 #include <esp_log.h>
+#include <freertos/FreeRTOS.h>
 #include <pdl/ports/esp_idf/i2c_bus.hpp>
 #include <pdl/ports/esp_idf/i2c_device.hpp>
 #include <pdl/ports/esp_idf/task_delay.hpp>
@@ -30,6 +32,28 @@ namespace
     };
 
     TouchState touch;
+    // Keep ISR state in internal RAM even when the application uses PSRAM.
+    DRAM_ATTR portMUX_TYPE interrupt_lock = portMUX_INITIALIZER_UNLOCKED;
+    DRAM_ATTR bool report_pending{};
+    DRAM_ATTR std::uint32_t interrupt_count{};
+    bool interrupt_attached{};
+
+    void IRAM_ATTR touchInterrupt(void *)
+    {
+        portENTER_CRITICAL_ISR(&interrupt_lock);
+        report_pending = true;
+        ++interrupt_count;
+        portEXIT_CRITICAL_ISR(&interrupt_lock);
+    }
+
+    bool takePendingReport() noexcept
+    {
+        portENTER_CRITICAL(&interrupt_lock);
+        const bool pending = report_pending;
+        report_pending = false;
+        portEXIT_CRITICAL(&interrupt_lock);
+        return pending;
+    }
 
     esp_err_t toEspError(pdl::Status status) noexcept
     {
@@ -106,6 +130,18 @@ namespace
                  static_cast<unsigned long>(info.project_id),
                  static_cast<unsigned long>(info.firmware_version),
                  static_cast<unsigned>(info.x_resolution), static_cast<unsigned>(info.y_resolution));
+        // INT can return high before the next UI poll. Latch its falling edge
+        // instead of relying on the instantaneous level during that poll.
+        const auto isr_error = gpio_install_isr_service(0);
+        if (isr_error != ESP_OK && isr_error != ESP_ERR_INVALID_STATE)
+            return isr_error;
+        (void)takePendingReport();
+        ESP_RETURN_ON_ERROR(gpio_isr_handler_add(kInterruptPin, touchInterrupt, nullptr),
+                            TAG, "attach touch interrupt");
+        interrupt_attached = true;
+        ESP_RETURN_ON_ERROR(gpio_set_intr_type(kInterruptPin, GPIO_INTR_NEGEDGE),
+                            TAG, "configure touch interrupt edge");
+        ESP_RETURN_ON_ERROR(gpio_intr_enable(kInterruptPin), TAG, "enable touch interrupt");
         return ESP_OK;
     }
 } // namespace
@@ -114,7 +150,7 @@ namespace bsp
 {
     esp_err_t touch_init() noexcept
     {
-        if (touch.chip && touch.chip->isInitialized())
+        if (touch.chip && touch.chip->isInitialized() && interrupt_attached)
             return ESP_OK;
         if (touch.bus.isInitialized() || touch.device || touch.chip)
             return ESP_ERR_INVALID_STATE;
@@ -133,13 +169,31 @@ namespace bsp
     {
         if (!touch.chip || !touch.chip->isInitialized())
             return ESP_ERR_INVALID_STATE;
-        if (gpio_get_level(kInterruptPin) != 0)
+        // Consume before I2C: a new edge during read/ACK must survive for the
+        // next call. Multiple edges coalesce because the chip exposes its
+        // current report, not a FIFO. Low-level fallback covers startup too.
+        if (!takePendingReport() && gpio_get_level(kInterruptPin) != 0)
             return ESP_ERR_NOT_FINISHED;
         return toEspError(touch.chip->readTouchData(data));
     }
 
+    std::uint32_t touch_interrupt_count() noexcept
+    {
+        portENTER_CRITICAL(&interrupt_lock);
+        const auto count = interrupt_count;
+        portEXIT_CRITICAL(&interrupt_lock);
+        return count;
+    }
+
     esp_err_t touch_deinit() noexcept
     {
+        if (interrupt_attached)
+        {
+            ESP_RETURN_ON_ERROR(gpio_intr_disable(kInterruptPin), TAG, "disable touch interrupt");
+            ESP_RETURN_ON_ERROR(gpio_isr_handler_remove(kInterruptPin), TAG, "detach touch interrupt");
+            interrupt_attached = false;
+        }
+        (void)takePendingReport();
         if (touch.chip)
         {
             const auto status = touch.chip->deinitialize();
