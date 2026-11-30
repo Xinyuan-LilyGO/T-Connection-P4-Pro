@@ -7,7 +7,7 @@ dependencies:
   jgromes/radiolib:
     version: "7.7.1"
   # 拉下来独立库，修改之后在上传源仓库，再修改idf_component.yml
-  # peripheral_drivers_lib:
-  #   git: https://github.com/AQiang77/Peripheral_dirvers_lib.git
-  #   version: "master"
-  #   require: public
+  peripheral_drivers_lib:
+    git: https://github.com/AQiang77/Peripheral_dirvers_lib.git
+    version: "1.0.1"
+    require: public
