@@ -9,6 +9,15 @@ namespace {
 constexpr float kAdcPadFullScaleV = 3.3f;
 constexpr float kVoltageFullScaleV = kAdcPadFullScaleV * 147.0f / 47.0f;
 constexpr float kCurrentFullScaleMa = kAdcPadFullScaleV * 1000.0f / 160.0f;
+// Display-only zero suppression in connector volts / milliamps. The higher
+// release thresholds prevent noise around zero from repeatedly moving the dial.
+constexpr float kVoltageZeroEnterV = 0.03f;
+constexpr float kVoltageZeroReleaseV = 0.05f;
+constexpr float kCurrentZeroEnterMa = 0.05f;
+constexpr float kCurrentZeroReleaseMa = 0.10f;
+// FIN_VO pad volts, equivalent to about 31.7 / 52.8 Hz with this LM331 network.
+constexpr float kLm331ZeroEnterV = 0.03f;
+constexpr float kLm331ZeroReleaseV = 0.05f;
 // LM331 network on the board: VO = Fin * 2.09 * (RL / RS) * (Rt * Ct).
 constexpr float kLm331RlOhms = 100000.0f;
 constexpr float kLm331RsOhms = 15000.0f;
@@ -41,6 +50,7 @@ struct Dial {
     int32_t position{}; // 0..1000, animated independently of the exact reading.
     bool valid{};
     bool over_range{};
+    bool zero_latched{true};
 };
 
 Dial s_channels[6];
@@ -167,6 +177,17 @@ void create_dial(lv_obj_t *parent, Dial &dial, int x, int y, int size,
     lv_obj_set_style_bg_opa(dial.face, LV_OPA_TRANSP, 0);
     lv_obj_add_event_cb(dial.face, draw_dial, LV_EVENT_DRAW_MAIN, &dial);
     lv_obj_add_event_cb(dial.face, delete_dial, LV_EVENT_DELETE, &dial);
+}
+
+float suppress_zero(Dial &dial, float value, float enter, float release)
+{
+    if (!std::isfinite(value)) {
+        dial.zero_latched = true;
+        return value; // Preserve missing/error readings rather than showing zero.
+    }
+    const float threshold = dial.zero_latched ? release : enter;
+    dial.zero_latched = std::fabs(value) <= threshold;
+    return dial.zero_latched ? 0.0f : value;
 }
 
 void set_reading(Dial &dial, float value)
@@ -302,14 +323,20 @@ void factory_adc_meter_page_update_channels(float adc1, float adc2, float adc3,
     for (int i = 0; i < 6; ++i) {
         if (i == 3)
             continue;
-        set_reading(s_channels[i], values[i]);
+        const float value = suppress_zero(s_channels[i], values[i],
+            i < 3 ? kVoltageZeroEnterV : kCurrentZeroEnterMa,
+            i < 3 ? kVoltageZeroReleaseV : kCurrentZeroReleaseMa);
+        set_reading(s_channels[i], value);
     }
 }
 
 void factory_adc_meter_page_update_frequency(float voltage)
 {
     const float filtered_voltage = filter_frequency_voltage(voltage);
-    set_reading(s_frequency, filtered_voltage);
+    const float calibrated_voltage = suppress_zero(s_frequency,
+        filtered_voltage - kLm331VoltageOffsetV,
+        kLm331ZeroEnterV, kLm331ZeroReleaseV);
+    set_reading(s_frequency, calibrated_voltage == 0.0f ? 0.0f : filtered_voltage);
     if (!s_frequency_hz)
         return;
     if (!std::isfinite(filtered_voltage)) {
@@ -317,7 +344,6 @@ void factory_adc_meter_page_update_frequency(float voltage)
         lv_obj_set_style_text_color(s_frequency_hz, lv_color_hex(UI_MUTED), 0);
         return;
     }
-    const float calibrated_voltage = filtered_voltage - kLm331VoltageOffsetV;
     const float frequency = calibrated_voltage < 0.0f
                                 ? NAN
                                 : calibrated_voltage / kLm331VoltsPerHz *

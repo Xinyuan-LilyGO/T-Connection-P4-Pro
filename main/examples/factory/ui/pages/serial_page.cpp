@@ -86,7 +86,6 @@ enum {
 
 static constexpr uint32_t SERIAL_SEND_INTERVAL_MS = 1000;
 static constexpr int SERIAL_SWIPE_DISTANCE = 28;
-static const char SERIAL_TEST_PAYLOAD[] = "LILYGO serial test\r\n";
 
 enum serial_io_action_t { SERIAL_IO_INIT, SERIAL_IO_SEND, SERIAL_IO_CONFIG, SERIAL_IO_RX };
 struct serial_io_command_t {
@@ -158,6 +157,7 @@ static void serial_log_data(int port, const char *direction, const void *data,
 // Only this worker accesses either UART, including init/config/read/write.
 static void serial_io_poll(void)
 {
+    static uint32_t sequences[2]{};
     serial_io_command_t command{};
     if (xQueueReceive(serial_commands, &command, 0) == pdTRUE)
     {
@@ -171,10 +171,18 @@ static void serial_io_poll(void)
             result.error = factory_serial_apply_config(command.port, command.config, command.previous);
         else
         {
-            result.error = factory_serial_write(command.port, SERIAL_TEST_PAYLOAD,
-                                                 sizeof(SERIAL_TEST_PAYLOAD) - 1);
+            const int length = snprintf(reinterpret_cast<char *>(result.data), sizeof(result.data),
+                "T-Connection-P4-Pro %s #%lu\r\n", serial_port_name(command.port),
+                static_cast<unsigned long>(++sequences[command.port]));
+            if (length < 0 || static_cast<std::size_t>(length) >= sizeof(result.data))
+                result.error = ESP_ERR_INVALID_SIZE;
+            else {
+                result.size = static_cast<unsigned>(length);
+                result.error = factory_serial_write(command.port,
+                    reinterpret_cast<const char *>(result.data), result.size);
+            }
             if (result.error == 0)
-                serial_log_data(command.port, "TX", SERIAL_TEST_PAYLOAD, sizeof(SERIAL_TEST_PAYLOAD) - 1);
+                serial_log_data(command.port, "TX", result.data, result.size);
             else
                 ESP_LOGE(serial_port_name(command.port), "TX failed: %s", esp_err_to_name(result.error));
         }
@@ -269,9 +277,10 @@ static void serial_process_results(lv_timer_t *)
                 serial_set_status(port, "TX ERR", UI_MUTED);
                 continue;
             }
-            serial_data.tx_bytes[port] += sizeof(SERIAL_TEST_PAYLOAD) - 1;
+            serial_data.tx_bytes[port] += result.size;
             lv_label_set_text_fmt(serial_data.tx[port], "TX  %u bytes", serial_data.tx_bytes[port]);
-            lv_label_set_text(serial_data.tx_monitor[port], "LILYGO serial test\\r\\n");
+            lv_label_set_text_fmt(serial_data.tx_monitor[port], "%.*s\\r\\n",
+                static_cast<int>(result.size - 2), reinterpret_cast<const char *>(result.data));
             serial_set_status(port, "TX OK", UI_ACCENT);
         }
         else

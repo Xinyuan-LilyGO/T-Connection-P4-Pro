@@ -46,10 +46,9 @@ struct AdcFrequencyVoltageReading
     bool saturated{false};     ///< At least one sample reached raw full scale.
 };
 
-/** Initialize supported ADC_1_PIN..ADC_6_PIN inputs in oneshot mode, 12-bit,
+/** Initialize configured board ADC inputs in oneshot mode, 12-bit,
  * 12 dB attenuation, with per-channel eFuse curve-fitting calibration.
  * Unsupported GPIOs are logged and skipped; reading them returns
- * ESP_ERR_NOT_SUPPORTED. In the current pin map GPIO13 (input4) is unsupported.
  * Calibration failure is returned, without an uncalibrated voltage fallback.
  * Repeated successful init is a no-op. BSP owns both ADC units it needs;
  * do not configure/read these units through another driver.

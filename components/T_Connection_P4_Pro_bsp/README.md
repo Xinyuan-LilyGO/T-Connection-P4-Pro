@@ -160,15 +160,11 @@ LM331 频率转电压电路的 `FIN_VO` 接 GPIO21，可通过
 | `bsp::AdcInput::input1` | 54 | ADC2 channel 5 |
 | `bsp::AdcInput::input2` | 53 | ADC2 channel 4 |
 | `bsp::AdcInput::input3` | 20 | ADC1 channel 4 |
-| `bsp::AdcInput::input4` | 13 | **不支持 ADC，需核对硬件接线** |
 | `bsp::AdcCurrentInput::input5` | 22 | ADC1 channel 6，160 Ω 电流检测 |
 | `bsp::AdcCurrentInput::input6` | 23 | ADC1 channel 7，160 Ω 电流检测 |
 | `read_frequency_voltage()` | 21 | ADC1 channel 5，LM331 `FIN_VO` 电压 |
 
 驱动通过 ESP-IDF 根据 `pins.hpp` 查询映射，不把输入编号当成芯片 ADC 通道号。
-GPIO13 无法用软件变成 ADC 引脚，保持现有定义时，初始化跳过第四路并记录警告，
-成功初始化后读取第四路返回 `ESP_ERR_NOT_SUPPORTED`，其余三路可用。
-确认实际接线并修正 `ADC_4_PIN` 为有效 ADC GPIO 后，驱动会自动使用新映射；
 选择引脚时还应避免与板上其他外设冲突。
 
 ```cpp

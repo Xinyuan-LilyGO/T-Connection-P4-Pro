@@ -16,9 +16,10 @@ namespace
     constexpr float kCurrentShuntOhms = 160.0f;
     constexpr std::size_t kBoardInputCount = 6;
     constexpr std::size_t kFrequencyVoltageIndex = kBoardInputCount;
+    constexpr int kUnassignedAdcPin = -1;
     constexpr std::array<int, kBoardInputCount + 1> kPins{
-        ADC_1_PIN, ADC_2_PIN, ADC_3_PIN, ADC_5_PIN, ADC_6_PIN,
-        FIN_VO_PIN};
+        ADC_1_PIN, ADC_2_PIN, ADC_3_PIN, kUnassignedAdcPin,
+        ADC_5_PIN, ADC_6_PIN, FIN_VO_PIN};
 
     struct Channel
     {
@@ -49,6 +50,12 @@ namespace
         for (std::size_t i = 0; i < channels.size(); ++i)
         {
             auto &channel = channels[i];
+            if (kPins[i] == kUnassignedAdcPin)
+            {
+                ESP_LOGW(TAG, "INPUT%u has no ADC pin configured; reads return ESP_ERR_NOT_SUPPORTED",
+                         static_cast<unsigned>(i + 1));
+                continue;
+            }
             const esp_err_t mapping_error = adc_oneshot_io_to_channel(
                 kPins[i], &channel.unit, &channel.channel);
             if (mapping_error == ESP_ERR_NOT_FOUND)

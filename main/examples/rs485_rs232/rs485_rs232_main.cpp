@@ -26,7 +26,7 @@ void send_message(SerialPort &port)
 {
     char message[64];
     const auto sequence = static_cast<unsigned long>(++port.sequence);
-    const int length = std::snprintf(message, sizeof(message), "%s hello #%lu\r\n",
+    const int length = std::snprintf(message, sizeof(message), "T-Connection-P4-Pro %s #%lu\r\n",
                                      port.name, sequence);
     if (length < 0 || static_cast<std::size_t>(length) >= sizeof(message))
     {

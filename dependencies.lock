@@ -100,6 +100,14 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 9.2.0
+  peripheral_drivers_lib:
+    component_hash: 0a0a72b123248224616f46d7b6c47c23288342025efff41e17e3596e8a365855
+    dependencies: []
+    source:
+      git: https://github.com/AQiang77/Peripheral_dirvers_lib.git
+      path: .
+      type: git
+    version: a6886320f9cb3cd1d9a0d23319ff8fc5349a09fb
 direct_dependencies:
 - esp32c6_connectivity
 - espressif/esp_hosted
@@ -107,6 +115,7 @@ direct_dependencies:
 - idf
 - jgromes/radiolib
 - lvgl/lvgl
-manifest_hash: 83809843c43829268dff7aa0984cb190f69d4ea99b8b56f678d73da0f39421cd
+- peripheral_drivers_lib
+manifest_hash: 7a7b47e6718febae66c00f00459144bea38425f215d8b16fece5726d8af94061
 target: esp32p4
 version: 2.0.0

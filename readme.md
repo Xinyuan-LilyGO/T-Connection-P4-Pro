@@ -21,25 +21,26 @@ ESP32-P4 handles the application, display, and peripherals. ESP32-C6 connects to
 
 ## T-Connection-P4-Pro Feature Support
 
-✅ indicates that a driver or example is available in this repository. ❌ indicates that the feature is unavailable through the specified board interface. Support depends on the wiring and software requirements below.
+✅ indicates that a driver or example is available in this repository. ⚠️ indicates that wiring or software usage restrictions apply. Support depends on the implementation in this repository.
 
-| Feature | Support | Requirements and limitations |
-| --- | :---: | --- |
-| LCD display | ✅ | ST7796, native resolution 222×480, MIPI-DSI; PSRAM must be enabled before initialization. |
-| Capacitive touch | ✅ | CST226SE over I2C, including the touch Home key. |
-| Wi-Fi | ✅ | Requires the onboard ESP32-C6 and compatible ESP-Hosted SDIO slave firmware; use a 2.4 GHz network. |
-| BLE | ✅ | Provided through ESP32-C6. The factory application can enable or disable the BLE host/controller; advertising and GATT services require application code. |
-| 10/100 Mbps Ethernet | ✅ | IP101GRI PHY over RMII, with DHCP support and a Ping test in the factory application. |
-| LoRa | ✅ | The BSP uses the RadioLib SX1276 driver. Frequency and communication settings must match the installed module and peer. |
-| GPS | ✅ | L76K over UART. Receiving serial data does not necessarily indicate a valid position fix. |
-| RS485 / RS232 | ✅ | Onboard transceiver modules with transmit/receive examples. |
-| Voltage inputs | ✅ | Three usable sampling inputs on GPIO54, GPIO53, and GPIO20. |
-| Current inputs | ✅ | Two inputs on GPIO22 and GPIO23, converted using 160 Ω shunt resistors; the analog front end and ADC limit the usable range. |
-| Frequency-to-voltage reading | ✅ | Reads the LM331 FIN_VO voltage on GPIO21; does not directly calculate input frequency. |
-| Optocoupler digital inputs | ✅ | Six active-high inputs, OUT3 through OUT8. |
-| 5 V relay | ✅ | GPIO36: low energizes the relay, high releases it. The external terminals are dry contacts. |
-| USB-to-UART flashing and logs | ✅ | The onboard Type-C data lines connect to CH343P for P4 serial flashing and logs. |
-| Native P4 USB OTG / USB Host through onboard Type-C | ❌ | Type-C D+/D− connect to CH343P rather than P4 USB OTG. Native USB requires separate hardware connections; Host operation also requires suitable VBUS power circuitry. |
+| Feature                         | Support | Chip / module   | Range    | Requirements and limitations                                                                                 |
+| ------------------------------ | :-----: | --------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| LCD display                    |    ✅    | ST7796          |          | Native resolution 222×480; driven through the MIPI-DSI interface.                                           |
+| Capacitive touch               |    ✅    | CST226SE        |          | Provides capacitive touch detection.                                                                        |
+| Wi-Fi                          |    ✅    | ESP32-C6        |          | Wi-Fi connectivity is provided by the ESP32-C6.                                                             |
+| BLE                            |    ✅    | ESP32-C6        |          | BLE connectivity is provided by the ESP32-C6.                                                              |
+| Ethernet                       |    ✅    | IP101GRI        |          | Supports 10/100 Mbps Ethernet communication.                                                                |
+| LoRa                           |    ✅    | SX1276          |          | Provides LoRa wireless communication.                                                                       |
+| GPS                            |    ✅    | L76K            |          | Provides GNSS/GPS positioning.                                                                              |
+| RS232                          |    ✅    | TD501D232H      |          | Provides an RS232-level serial communication interface.                                                     |
+| RS485                          |    ✅    | TD501D485H-A    |          | Provides an RS485 differential serial communication interface.                                              |
+| Power supply                  |    ✅    | —               | 12–24 V  | Supports a 12–24 V DC power input.                                                                          |
+| Input voltage measurement     |    ✅    | GS8551          | 1–10 V   | Three input voltages are resistor-divided and then sampled by the ADC.                                      |
+| Input current measurement     |    ✅    | GS8551          | 4–20 mA  | Two 4–20 mA input signals are converted to voltages through shunt resistors and then sampled by the ADC.    |
+| Frequency-to-voltage reading  |    ✅    | LM331           |          | Samples the LM331 FIN_VO voltage output on GPIO21 and converts it to input frequency according to calibration. |
+| Optocoupler digital inputs    |    ✅    | TLP292          |          | Six isolated optocoupler inputs; an active input outputs a 3.3 V high level to the ESP32-P4.                |
+| 5 V relay                    |    ✅    | —               | 5 V      | GPIO36 low energizes the relay and high releases it; the relay output is a passive dry contact.             |
+| USB-to-UART                   |    ✅    | CH343P          |          | The onboard USB Type-C interface connects through CH343P to the ESP32-P4 UART for flashing, serial logs, and debugging. |
 
 # Important Notes
 
@@ -57,69 +58,69 @@ Hardware references are available in the [combined schematic](./hardware/T_Conne
 
 ## 1. MCU
 
-| Item | Description |
-| --- | --- |
-| Main controller | ESP32-P4 |
+| Item                   | Description                                                            |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Main controller        | ESP32-P4                                                               |
 | Processor architecture | RISC-V, dual-core high-performance processor and a low-power processor |
-| Development framework | ESP-IDF 5.5.3, C / C++ |
-| Display interface | Single-data-lane MIPI-DSI in the current implementation |
-| Wired networking | P4 EMAC with an external IP101GRI PHY |
-| Wireless coprocessor | ESP32-C6-MINI-1-N4 |
-| Coprocessor connection | SDIO, configured as 4-bit at 40 MHz in the wireless examples |
-| Wireless software | ESP-Hosted / esp_wifi_remote on P4, backed by C6 firmware |
+| Development framework  | ESP-IDF 5.5.3, C / C++                                                 |
+| Display interface      | Single-data-lane MIPI-DSI in the current implementation                |
+| Wired networking       | P4 EMAC with an external IP101GRI PHY                                  |
+| Wireless coprocessor   | ESP32-C6-MINI-1-N4                                                     |
+| Coprocessor connection | SDIO, configured as 4-bit at 40 MHz in the wireless examples           |
+| Wireless software      | ESP-Hosted / esp_wifi_remote on P4, backed by C6 firmware              |
 
 ## 2. Peripheral Modules
 
-| Module | Device or circuit | Description |
-| --- | --- | --- |
-| Wireless | ESP32-C6-MINI-1-N4 | Wi-Fi / BLE coprocessor |
-| Ethernet | IP101GRI | RMII, 10/100 Mbps |
-| LoRa | SX1276 | Driver used by the current BSP and examples |
-| GPS | L76K | UART, initial default baud rate 9600 |
-| RS485 | TD501D485H-A | Onboard RS485 transceiver module |
-| RS232 | TD501D232H | Onboard RS232 transceiver module |
-| Voltage acquisition | GS8551 with divider and filter circuits | 100 kΩ / 47 kΩ divider; three usable inputs |
-| Current acquisition | GS8551 with 160 Ω shunt resistors | Two independent current inputs |
-| Frequency-to-voltage converter | LM331 | The BSP reads the FIN_VO output voltage |
-| Digital inputs | Optocoupler input circuits | Six inputs, OUT3 through OUT8 |
-| Relay | HRS4H-S-DC5V series | 5 V coil, controlled by GPIO36 |
-| USB-to-UART | CH343P | P4 flashing and logs |
+| Module                         | Device or circuit                       | Description                                 |
+| ------------------------------ | --------------------------------------- | ------------------------------------------- |
+| Wireless                       | ESP32-C6-MINI-1-N4                      | Wi-Fi / BLE coprocessor                     |
+| Ethernet                       | IP101GRI                                | RMII, 10/100 Mbps                           |
+| LoRa                           | SX1276                                  | Driver used by the current BSP and examples |
+| GPS                            | L76K                                    | UART, initial default baud rate 9600        |
+| RS485                          | TD501D485H-A                            | Onboard RS485 transceiver module            |
+| RS232                          | TD501D232H                              | Onboard RS232 transceiver module            |
+| Voltage acquisition            | GS8551 with divider and filter circuits | 100 kΩ / 47 kΩ divider; three usable inputs |
+| Current acquisition            | GS8551 with 160 Ω shunt resistors       | Two independent current inputs              |
+| Frequency-to-voltage converter | LM331                                   | The BSP reads the FIN_VO output voltage     |
+| Digital inputs                 | Optocoupler input circuits              | Six inputs, OUT3 through OUT8               |
+| Relay                          | HRS4H-S-DC5V series                     | 5 V coil, controlled by GPIO36              |
+| USB-to-UART                    | CH343P                                  | P4 flashing and logs                        |
 
 ## 3. Memory and Storage
 
-| Device | Configuration |
-| --- | --- |
+| Device   | Configuration                                                                 |
+| -------- | ----------------------------------------------------------------------------- |
 | P4 Flash | GD25Q128ESIG, 128 Mbit (16 MB); the `factory` example is configured for 16 MB |
-| P4 PSRAM | Display examples enable Hex PSRAM at a configured speed of 200 MHz |
-| C6 Flash | ESP32-C6-MINI-1-N4, 4 MB |
+| P4 PSRAM | Display examples enable Hex PSRAM at a configured speed of 200 MHz            |
+| C6 Flash | ESP32-C6-MINI-1-N4, 4 MB                                                      |
 
 The shared root `sdkconfig.defaults` still specifies a 2 MB Flash configuration. The `factory` defaults override it to 16 MB. Check the actual Flash capacity when configuring other examples or custom partition tables.
 
 ## 4. Display
 
-| Item | Description |
-| --- | --- |
-| Display controller | ST7796 |
-| Native resolution | 222×480 |
-| Display interface | Single-data-lane MIPI-DSI, configured for 480 Mbps in the BSP |
-| Pixel format | RGB888, 24-bit |
-| Touch controller | CST226SE |
-| Touch interface | I2C with separate reset and interrupt signals |
-| Display rotation | Clockwise 0° / 90° / 180° / 270° relative to the default orientation; 90° / 270° use 480×222 logical coordinates |
-| Backlight | GPIO32, active high; brightness control is available in the factory application |
+| Item               | Description                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Display controller | ST7796                                                                                                           |
+| Native resolution  | 222×480                                                                                                          |
+| Display interface  | Single-data-lane MIPI-DSI, configured for 480 Mbps in the BSP                                                    |
+| Pixel format       | RGB888, 24-bit                                                                                                   |
+| Touch controller   | CST226SE                                                                                                         |
+| Touch interface    | I2C with separate reset and interrupt signals                                                                    |
+| Display rotation   | Clockwise 0° / 90° / 180° / 270° relative to the default orientation; 90° / 270° use 480×222 logical coordinates |
+| Backlight          | GPIO32, active high; brightness control is available in the factory application                                  |
 
 ## 5. Interfaces
 
-| Interface | Type | Description |
-| --- | --- | --- |
-| Flashing and logs | USB Type-C / CH343P | P4 serial flashing and monitoring |
-| Ethernet | RJ45 | IP101GRI Ethernet |
-| Industrial serial | RS485 / RS232 | One of each; see the [serial interface documentation](./components/T_Connection_P4_Pro_bsp/RS485_RS232.md) |
-| Analog inputs | Voltage / current / FIN_VO | See the pin tables below for available channels |
-| Digital inputs | Optocoupler inputs | Six digital inputs |
-| Relay output | COM / NC / NO | Dry contacts; the terminals do not supply power to a load |
-| C6 flashing | Exposed UART0 signals | Connect an external USB-to-UART adapter |
-| Display connection | FPC | LCD MIPI-DSI and touch signals |
+| Interface          | Type                       | Description                                                                                                |
+| ------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Flashing and logs  | USB Type-C / CH343P        | P4 serial flashing and monitoring                                                                          |
+| Ethernet           | RJ45                       | IP101GRI Ethernet                                                                                          |
+| Industrial serial  | RS485 / RS232              | One of each; see the [serial interface documentation](./components/T_Connection_P4_Pro_bsp/RS485_RS232.md) |
+| Analog inputs      | Voltage / current / FIN_VO | See the pin tables below for available channels                                                            |
+| Digital inputs     | Optocoupler inputs         | Six digital inputs                                                                                         |
+| Relay output       | COM / NC / NO              | Dry contacts; the terminals do not supply power to a load                                                  |
+| C6 flashing        | Exposed UART0 signals      | Connect an external USB-to-UART adapter                                                                    |
+| Display connection | FPC                        | LCD MIPI-DSI and touch signals                                                                             |
 
 # T-Connection-P4-Pro Pin Definitions
 
@@ -127,98 +128,98 @@ Numbers below are **ESP32-P4 GPIO numbers**, not connector pin numbers. Software
 
 ## LCD and Touch Pins
 
-| Pin or signal | Function | Description |
-| --- | --- | --- |
+| Pin or signal              | Function        | Description                          |
+| -------------------------- | --------------- | ------------------------------------ |
 | Dedicated MIPI-DSI signals | DSI CLK / DATA0 | Differential clock and one data lane |
-| GPIO32 | LCD_BL | High enables the backlight |
-| GPIO27 | TOUCH_SDA | Touch I2C data |
-| GPIO12 | TOUCH_SCL | Touch I2C clock |
-| GPIO26 | TOUCH_RST | Touch reset |
-| GPIO39 | TOUCH_INT | Touch interrupt |
+| GPIO32                     | LCD_BL          | High enables the backlight           |
+| GPIO27                     | TOUCH_SDA       | Touch I2C data                       |
+| GPIO12                     | TOUCH_SCL       | Touch I2C clock                      |
+| GPIO26                     | TOUCH_RST       | Touch reset                          |
+| GPIO39                     | TOUCH_INT       | Touch interrupt                      |
 
 ## LoRa and GPS Pins
 
-| Pin | Function | Description |
-| --- | --- | --- |
-| GPIO2 | Reserved LoRa signal | Retains the BUSY name; unused by the current SX1276 example |
-| GPIO3 | LoRa DIO0 | Named `LORA_SX1276_DIO2_PIN` in the BSP; used as DIO0 / TxDone / RxDone by the current driver. Verify module wiring. |
-| GPIO4 | LORA_MISO | SPI2 data input |
-| GPIO5 | LORA_MOSI | SPI2 data output |
-| GPIO6 | LORA_SCLK | SPI2 clock |
-| GPIO7 | LORA_CS | LoRa chip select |
-| GPIO8 | LORA_RST | LoRa reset |
-| GPIO9 | GPS_WUP | L76K wake-up control |
-| GPIO10 | GPS_RX | P4 receive; connect to GPS TX |
-| GPIO11 | GPS_TX | P4 transmit; connect to GPS RX |
+| Pin    | Function             | Description                                                                                                          |
+| ------ | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| GPIO2  | Reserved LoRa signal | Retains the BUSY name; unused by the current SX1276 example                                                          |
+| GPIO3  | LoRa DIO0            | Named `LORA_SX1276_DIO2_PIN` in the BSP; used as DIO0 / TxDone / RxDone by the current driver. Verify module wiring. |
+| GPIO4  | LORA_MISO            | SPI2 data input                                                                                                      |
+| GPIO5  | LORA_MOSI            | SPI2 data output                                                                                                     |
+| GPIO6  | LORA_SCLK            | SPI2 clock                                                                                                           |
+| GPIO7  | LORA_CS              | LoRa chip select                                                                                                     |
+| GPIO8  | LORA_RST             | LoRa reset                                                                                                           |
+| GPIO9  | GPS_WUP              | L76K wake-up control                                                                                                 |
+| GPIO10 | GPS_RX               | P4 receive; connect to GPS TX                                                                                        |
+| GPIO11 | GPS_TX               | P4 transmit; connect to GPS RX                                                                                       |
 
 `pins.hpp` also retains SX1262 pin macros, but the current implementation uses SX1276. Changing macro names alone does not replace the chip driver. SX1276 DIO1 is currently unconnected; features that require it need additional wiring and configuration.
 
 ## RS485, RS232, and Relay Pins
 
-| Pin | Function | Description |
-| --- | --- | --- |
-| GPIO47 | RS485_RX | P4 receive |
-| GPIO46 | RS485_TX | P4 transmit |
-| GPIO45 | RS232_RX | P4 receive |
-| GPIO48 | RS232_TX | P4 transmit |
-| GPIO36 | RELAY | Low energizes the relay; high releases it |
-| GPIO35 | BOOT | Shared with Ethernet TXD1; check ownership before use |
+| Pin    | Function | Description                                           |
+| ------ | -------- | ----------------------------------------------------- |
+| GPIO47 | RS485_RX | P4 receive                                            |
+| GPIO46 | RS485_TX | P4 transmit                                           |
+| GPIO45 | RS232_RX | P4 receive                                            |
+| GPIO48 | RS232_TX | P4 transmit                                           |
+| GPIO36 | RELAY    | Low energizes the relay; high releases it             |
+| GPIO35 | BOOT     | Shared with Ethernet TXD1; check ownership before use |
 
 ## Analog Input Pins
 
-| Pin | Input | ADC mapping | Description |
-| --- | --- | --- | --- |
-| GPIO54 | INPUT1 | ADC2 channel 5 | Voltage input |
-| GPIO53 | INPUT2 | ADC2 channel 4 | Voltage input |
-| GPIO20 | INPUT3 | ADC1 channel 4 | Voltage input |
+| Pin    | Input  | ADC mapping    | Description                         |
+| ------ | ------ | -------------- | ----------------------------------- |
+| GPIO54 | INPUT1 | ADC2 channel 5 | Voltage input                       |
+| GPIO53 | INPUT2 | ADC2 channel 4 | Voltage input                       |
+| GPIO20 | INPUT3 | ADC1 channel 4 | Voltage input                       |
 | GPIO22 | INPUT5 | ADC1 channel 6 | Current input, 160 Ω shunt resistor |
 | GPIO23 | INPUT6 | ADC1 channel 7 | Current input, 160 Ω shunt resistor |
-| GPIO21 | FIN_VO | ADC1 channel 5 | LM331 output voltage |
+| GPIO21 | FIN_VO | ADC1 channel 5 | LM331 output voltage                |
 
 Voltage inputs use `input voltage = ADC pin voltage × 147 / 47`. Current inputs use `current (mA) = ADC pin voltage (mV) / 160`. FIN_VO returns the pin voltage directly, without either conversion. ADC readings use calibration and averaging. See the [BSP documentation](./components/T_Connection_P4_Pro_bsp/README.md) for the APIs.
 
 ## Optocoupler Digital Input Pins
 
-| Pin | Function | Description |
-| --- | --- | --- |
-| GPIO40 | OUT3 | Active high |
-| GPIO41 | OUT4 | Active high |
-| GPIO42 | OUT5 | Active high |
-| GPIO43 | OUT6 | Active high |
-| GPIO33 | OUT7 | Active high |
-| GPIO44 | OUT8 | Active high |
+| Pin    | Function | Description |
+| ------ | -------- | ----------- |
+| GPIO40 | OUT3     | Active high |
+| GPIO41 | OUT4     | Active high |
+| GPIO42 | OUT5     | Active high |
+| GPIO43 | OUT6     | Active high |
+| GPIO33 | OUT7     | Active high |
+| GPIO44 | OUT8     | Active high |
 
 OUT names refer to the optocoupler output nets. They are all inputs to P4. The BSP enables internal pull-downs, and the `input_check` example provides 30 ms debouncing. Verify that an active external input produces a GPIO voltage above the required high-level threshold.
 
 ## IP101 Ethernet Pins
 
-| Pin | Function | Description |
-| --- | --- | --- |
-| GPIO31 | MDC | PHY management clock |
-| GPIO52 | MDIO | PHY management data |
-| GPIO51 | PHY_RSTN | PHY reset |
-| GPIO50 | RMII_CLK | RMII reference clock |
-| GPIO49 | RMII_TXEN | Transmit enable |
-| GPIO34 | RMII_TXD0 | Transmit data 0 |
+| Pin    | Function  | Description                       |
+| ------ | --------- | --------------------------------- |
+| GPIO31 | MDC       | PHY management clock              |
+| GPIO52 | MDIO      | PHY management data               |
+| GPIO51 | PHY_RSTN  | PHY reset                         |
+| GPIO50 | RMII_CLK  | RMII reference clock              |
+| GPIO49 | RMII_TXEN | Transmit enable                   |
+| GPIO34 | RMII_TXD0 | Transmit data 0                   |
 | GPIO35 | RMII_TXD1 | Transmit data 1; shared with BOOT |
-| GPIO29 | RMII_RXD0 | Receive data 0 |
-| GPIO30 | RMII_RXD1 | Receive data 1 |
-| GPIO28 | RMII_RXDV | Receive data valid |
+| GPIO29 | RMII_RXD0 | Receive data 0                    |
+| GPIO30 | RMII_RXD1 | Receive data 1                    |
+| GPIO28 | RMII_RXDV | Receive data valid                |
 
 The BSP configures the PHY address as `1`. Call board GPIO initialization before Ethernet initialization; do not reconfigure RMII pins while Ethernet owns them.
 
 ## ESP32-C6 Control and SDIO Pins
 
-| P4 pin | Function | Description |
-| --- | --- | --- |
-| GPIO24 | C6_EN | C6 enable / reset; managed by Hosted when ESP-Hosted is enabled |
-| GPIO25 | C6_WAKEUP | C6 wake-up signal |
-| GPIO18 | SDIO_CLK | SDIO clock |
-| GPIO19 | SDIO_CMD | SDIO command |
-| GPIO14 | SDIO_D0 | SDIO data 0 |
-| GPIO15 | SDIO_D1 | SDIO data 1 |
-| GPIO16 | SDIO_D2 | SDIO data 2 |
-| GPIO17 | SDIO_D3 | SDIO data 3 |
+| P4 pin | Function  | Description                                                     |
+| ------ | --------- | --------------------------------------------------------------- |
+| GPIO24 | C6_EN     | C6 enable / reset; managed by Hosted when ESP-Hosted is enabled |
+| GPIO25 | C6_WAKEUP | C6 wake-up signal                                               |
+| GPIO18 | SDIO_CLK  | SDIO clock                                                      |
+| GPIO19 | SDIO_CMD  | SDIO command                                                    |
+| GPIO14 | SDIO_D0   | SDIO data 0                                                     |
+| GPIO15 | SDIO_D1   | SDIO data 1                                                     |
+| GPIO16 | SDIO_D2   | SDIO data 2                                                     |
+| GPIO17 | SDIO_D3   | SDIO data 3                                                     |
 
 # Power Consumption
 
@@ -245,21 +246,21 @@ The `idf.py` commands below also work on these systems. Replace the serial port 
 
 Examples are located under [main/examples](./main/examples/README.md). Each example has its own build output and configuration.
 
-| Example | Description |
-| --- | --- |
-| [factory](./main/examples/factory/README.md) | LVGL factory application with LoRa, GPS, serial, Ethernet, ADC, digital input, and settings pages |
-| [devices](./main/examples/devices/README.md) | Board initialization and device object APIs |
-| [lcd_touch](./main/examples/lcd_touch/README.md) | LCD color bars, display rotation, and touch testing |
-| [lvgl_fps_test](./main/examples/lvgl_fps_test/README.md) | Official LVGL benchmark with FPS output |
-| [gps](./main/examples/gps/README.md) | L76K data reading and positioning diagnostics |
-| [lora](./main/examples/lora/README.md) | SX1276 transmission and reception, default frequency 868 MHz |
-| [rs485_rs232](./main/examples/rs485_rs232/README.md) | Periodic transmission and receive logging on both serial interfaces |
-| [ethernet](./main/examples/ethernet/README.md) | IP101 Ethernet initialization and networking |
-| [sdio_slave](./main/examples/sdio_slave/README.md) | P4 networking through C6 over SDIO, followed by SNTP synchronization; this directory builds the P4 host application |
-| [adc_vc_meter](./main/examples/adc_vc_meter/README.md) | Sampling of three usable voltage inputs and two current inputs |
-| [frequency_to_voltage](./main/examples/frequency_to_voltage/README.md) | LM331 FIN_VO voltage reading |
-| [input_check](./main/examples/input_check/README.md) | Six optocoupler digital inputs with debouncing |
-| [relay_5v](./main/examples/relay_5v/README.md) | Toggles the relay every 2 seconds |
+| Example                                                                | Description                                                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [factory](./main/examples/factory/README.md)                           | LVGL factory application with LoRa, GPS, serial, Ethernet, ADC, digital input, and settings pages                   |
+| [devices](./main/examples/devices/README.md)                           | Board initialization and device object APIs                                                                         |
+| [lcd_touch](./main/examples/lcd_touch/README.md)                       | LCD color bars, display rotation, and touch testing                                                                 |
+| [lvgl_fps_test](./main/examples/lvgl_fps_test/README.md)               | Official LVGL benchmark with FPS output                                                                             |
+| [gps](./main/examples/gps/README.md)                                   | L76K data reading and positioning diagnostics                                                                       |
+| [lora](./main/examples/lora/README.md)                                 | SX1276 transmission and reception, default frequency 868 MHz                                                        |
+| [rs485_rs232](./main/examples/rs485_rs232/README.md)                   | Periodic transmission and receive logging on both serial interfaces                                                 |
+| [ethernet](./main/examples/ethernet/README.md)                         | IP101 Ethernet initialization and networking                                                                        |
+| [sdio_slave](./main/examples/sdio_slave/README.md)                     | P4 networking through C6 over SDIO, followed by SNTP synchronization; this directory builds the P4 host application |
+| [adc_vc_meter](./main/examples/adc_vc_meter/README.md)                 | Sampling of three usable voltage inputs and two current inputs                                                      |
+| [frequency_to_voltage](./main/examples/frequency_to_voltage/README.md) | LM331 FIN_VO voltage reading                                                                                        |
+| [input_check](./main/examples/input_check/README.md)                   | Six optocoupler digital inputs with debouncing                                                                      |
+| [relay_5v](./main/examples/relay_5v/README.md)                         | Toggles the relay every 2 seconds                                                                                   |
 
 For VS Code, select an existing example in `.vscode/settings.json`:
 
@@ -315,12 +316,12 @@ Perform this step when using Wi-Fi / BLE if C6 does not already have compatible 
 2. Use the C6 BOOT (IO9) and RESET (EN) controls to enter download mode. Identify the adapter's serial port. P4 and C6 have separate download controls and serial connections.
 3. Flash the individual files at the addresses below. Replace the `COM_C6` placeholder with the actual adapter port.
 
-| File | Flash address |
-| --- | --- |
-| `bootloader.bin` | `0x0` |
-| `partition-table.bin` | `0x8000` |
-| `ota_data_initial.bin` | `0xD000` |
-| `network_adapter.bin` | `0x10000` |
+| File                   | Flash address |
+| ---------------------- | ------------- |
+| `bootloader.bin`       | `0x0`         |
+| `partition-table.bin`  | `0x8000`      |
+| `ota_data_initial.bin` | `0xD000`      |
+| `network_adapter.bin`  | `0x10000`     |
 
 ```powershell
 python -m esptool --chip esp32c6 --port COM_C6 write_flash 0x0 firmware/c6_slave/bin/bootloader.bin 0x8000 firmware/c6_slave/bin/partition-table.bin 0xD000 firmware/c6_slave/bin/ota_data_initial.bin 0x10000 firmware/c6_slave/bin/network_adapter.bin

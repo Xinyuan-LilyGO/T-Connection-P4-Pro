@@ -4,8 +4,8 @@
 启动后各发送一条消息，随后每约 2 秒发送一次，序号逐次递增：
 
 ```text
-RS485 hello #1\r\n
-RS232 hello #1\r\n
+T-Connection-P4-Pro RS485 #1\r\n
+T-Connection-P4-Pro RS232 #1\r\n
 ```
 
 这里的 `\r\n` 表示实际发送的 CR、LF 字节，不发送字符串末尾的 NUL。
@@ -51,7 +51,7 @@ idf.py -B build/rs485_rs232 -D T_CONNECTION_P4_EXAMPLE=rs485_rs232 -p COM246 fla
 电脑串口工具打开 USB-RS485 / USB-RS232 转换器对应的端口，设置为 9600、8N1、无流控。
 该端口与查看板卡日志的控制台端口不同。
 
-1. 确认电脑每约 2 秒收到对应的 `RS485 hello #N` / `RS232 hello #N`。
+1. 确认电脑每约 2 秒收到对应的 `T-Connection-P4-Pro RS485 #N` / `T-Connection-P4-Pro RS232 #N`。
 2. 从电脑发送 `hello\r\n`（选择实际 CRLF 行尾），确认板卡日志出现：
 
    ```text

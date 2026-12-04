@@ -49,8 +49,6 @@
 #define ADC_1_PIN 54
 #define ADC_2_PIN 53
 #define ADC_3_PIN 20 
-// GPIO13 has no ADC on ESP32-P4. Confirm board wiring before changing this;
-// the BSP voltage API reports input4 as ESP_ERR_NOT_SUPPORTED with this map.
 #define ADC_5_PIN 22 //VIN_MAX=20MA*160R=3.2V
 #define ADC_6_PIN 23 //VIN_MAX=20MA*160R=3.2V
 #define FIN_VO_PIN 21 // LM331 FIN_VO, ESP32-P4 ADC1 channel 5
